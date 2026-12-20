@@ -353,10 +353,7 @@ export class RoomPage extends React.Component<
         {this.store.selectorViewDialog}
 
         <div className={styles.incomingConversation}>
-          <RoomConversationRenderer
-            descriptor={this.store.conversationDescriptor}
-            translator={this.props.translator}
-          />
+          <RoomConversationRenderer descriptor={this.store.conversationDescriptor} translator={this.props.translator} />
           {this.store.incomingConversation}
         </div>
         {this.store.room && (

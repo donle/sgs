@@ -36,6 +36,7 @@ import { SelectAction } from './actions/select_action';
 import { SkillUseAction } from './actions/skill_use_action';
 import { RoomPresenter } from './room.presenter';
 import { DisplayCardProp, RoomStore } from './room.store';
+import { RoomDialogType } from './room_dialog_descriptor';
 import { getSkinName } from './ui/switch_avatar/switch_skin';
 
 export class GameClientProcessor {
@@ -763,7 +764,7 @@ export class GameClientProcessor {
       };
 
       this.presenter.openDialog({
-        type: 'card_display',
+        type: RoomDialogType.CardDisplay,
         onConfirm: onCloseDialog,
         from,
         cards: content.displayCards,
@@ -1150,7 +1151,7 @@ export class GameClientProcessor {
     }
 
     this.presenter.openDialog({
-      type: 'character_selector',
+      type: RoomDialogType.CharacterSelector,
       characterIds: content.characterIds,
       onClick: this.isObserver ? undefined : onClick,
       selectedCharacters,
@@ -1474,7 +1475,7 @@ export class GameClientProcessor {
     };
 
     this.presenter.openDialog({
-      type: 'card_selector',
+      type: RoomDialogType.CardSelector,
       options: content.options,
       onClick: this.isObserver ? undefined : onSelectedCard,
       title: content.customTitle,
@@ -1567,7 +1568,7 @@ export class GameClientProcessor {
     };
 
     this.presenter.openDialog({
-      type: 'card_selector',
+      type: RoomDialogType.CardSelector,
       options: content.cardIds || content.customCardFields!,
       onClick: this.isObserver ? undefined : onSelectedCard,
       isCardDisabled,
@@ -1639,7 +1640,7 @@ export class GameClientProcessor {
 
     const isCardDisabled = matcher ? (card: Card) => !matcher.match(card) : undefined;
     this.presenter.openDialog({
-      type: 'card_selector',
+      type: RoomDialogType.CardSelector,
       options: content.cardIds || content.customCardFields!,
       onClick: this.isObserver ? undefined : onSelectedCard,
       isCardDisabled,
@@ -1741,7 +1742,7 @@ export class GameClientProcessor {
     const winners = winnerIds.map(id => this.store.room.getPlayerById(id));
     const losers = loserIds.map(id => this.store.room.getPlayerById(id));
     this.presenter.openDialog({
-      type: 'game_over',
+      type: RoomDialogType.GameOver,
       electron: this.electron,
       gameMode: this.store.room.Info.gameMode,
       winners,
@@ -1853,7 +1854,7 @@ export class GameClientProcessor {
     };
 
     this.presenter.openDialog({
-      type: 'guanxing',
+      type: RoomDialogType.GuanXing,
       top,
       topStackName,
       topMaxCard,
@@ -1895,7 +1896,7 @@ export class GameClientProcessor {
     };
 
     this.presenter.openDialog({
-      type: 'wugufengdeng',
+      type: RoomDialogType.WuGuFengDeng,
       cards: content.cardIds,
       selected: content.selected.map(selectedCard => ({
         card: selectedCard.card,
@@ -1911,7 +1912,7 @@ export class GameClientProcessor {
     content: ServerEventFinder<T>,
   ) {
     this.presenter.openDialog({
-      type: 'wugufengdeng',
+      type: RoomDialogType.WuGuFengDeng,
       cards: content.cardIds,
       unselectable: true,
       highlight: true,

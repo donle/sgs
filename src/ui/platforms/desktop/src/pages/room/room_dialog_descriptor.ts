@@ -8,22 +8,32 @@ import { GameMode } from 'core/shares/types/room_props';
 import { PatchedTranslationObject } from 'core/translations/translation_json_tool';
 import { ElectronLoader } from 'electron_loader/electron_loader';
 
+export const enum RoomDialogType {
+  CardDisplay = 'card_display',
+  CharacterSelector = 'character_selector',
+  CardSelector = 'card_selector',
+  CardCategory = 'card_category',
+  GuanXing = 'guanxing',
+  WuGuFengDeng = 'wugufengdeng',
+  GameOver = 'game_over',
+}
+
 export type CardDisplayDialogDescriptor = {
-  type: 'card_display';
+  type: RoomDialogType.CardDisplay;
   cards: CardId[];
   onConfirm(): void;
   from?: Player;
 };
 
 export type CharacterSelectorDialogDescriptor = {
-  type: 'character_selector';
+  type: RoomDialogType.CharacterSelector;
   characterIds: CharacterId[];
   selectedCharacters?: CharacterId[];
   onClick?(character: Character): void;
 };
 
 export type CardSelectorDialogDescriptor = {
-  type: 'card_selector';
+  type: RoomDialogType.CardSelector;
   options: CardChoosingOptions | CardId[] | number;
   title?: string;
   isCharacterCard?: boolean;
@@ -32,13 +42,13 @@ export type CardSelectorDialogDescriptor = {
 };
 
 export type CardCategoryDialogDescriptor = {
-  type: 'card_category';
+  type: RoomDialogType.CardCategory;
   cardNames: string[];
   onClick(cardName: string): void;
 };
 
 export type GuanXingDialogDescriptor = {
-  type: 'guanxing';
+  type: RoomDialogType.GuanXing;
   cards: Card[];
   top: number;
   topStackName: string;
@@ -54,7 +64,7 @@ export type GuanXingDialogDescriptor = {
 };
 
 export type WuGuFengDengDialogDescriptor = {
-  type: 'wugufengdeng';
+  type: RoomDialogType.WuGuFengDeng;
   cards: CardId[];
   selected: {
     card: CardId;
@@ -67,7 +77,7 @@ export type WuGuFengDengDialogDescriptor = {
 };
 
 export type GameOverDialogDescriptor = {
-  type: 'game_over';
+  type: RoomDialogType.GameOver;
   electron: ElectronLoader;
   gameMode: GameMode;
   winners: Player[];

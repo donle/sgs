@@ -1,9 +1,6 @@
 import { ClientTranslationModule } from 'core/translations/translation_module.client';
 import { ImageLoader } from 'image_loader/image_loader';
 import * as React from 'react';
-import { RoomPresenter } from '../../room.presenter';
-import { RoomConversationDescriptor, RoomDialogDescriptor } from '../../room_dialog_descriptor';
-import { Conversation } from '../conversation/conversation';
 import { CardCategoryDialog } from './card_category_dialog/card_category_dialog';
 import { CardDisplayDialog } from './card_display_dialog/card_display_dialog';
 import { CardSelectorDialog } from './card_selector_dialog/card_selector_dialog';
@@ -11,6 +8,9 @@ import { CharacterSelectorDialog } from './character_selector_dialog/character_s
 import { GameOverDialog } from './game_over_dialog/game_over_dialog';
 import { GuanXingDialog } from './guanxing_dialog/guanxing_dialog';
 import { WuGuFengDengDialog } from './wugufengdeng_dialog/wugufengdeng_dialog';
+import { RoomPresenter } from '../../room.presenter';
+import { RoomConversationDescriptor, RoomDialogDescriptor, RoomDialogType } from '../../room_dialog_descriptor';
+import { Conversation } from '../conversation/conversation';
 
 export type RoomDialogRendererProps = {
   descriptor?: RoomDialogDescriptor;
@@ -30,7 +30,7 @@ export const RoomDialogRenderer: React.FC<RoomDialogRendererProps> = ({
   }
 
   switch (descriptor.type) {
-    case 'card_display':
+    case RoomDialogType.CardDisplay:
       return (
         <CardDisplayDialog
           translator={translator}
@@ -40,7 +40,7 @@ export const RoomDialogRenderer: React.FC<RoomDialogRendererProps> = ({
           from={descriptor.from}
         />
       );
-    case 'character_selector':
+    case RoomDialogType.CharacterSelector:
       return (
         <CharacterSelectorDialog
           translator={translator}
@@ -50,7 +50,7 @@ export const RoomDialogRenderer: React.FC<RoomDialogRendererProps> = ({
           onClick={descriptor.onClick}
         />
       );
-    case 'card_selector':
+    case RoomDialogType.CardSelector:
       return (
         <CardSelectorDialog
           translator={translator}
@@ -62,7 +62,7 @@ export const RoomDialogRenderer: React.FC<RoomDialogRendererProps> = ({
           isCardDisabled={descriptor.isCardDisabled}
         />
       );
-    case 'card_category':
+    case RoomDialogType.CardCategory:
       return (
         <CardCategoryDialog
           translator={translator}
@@ -71,7 +71,7 @@ export const RoomDialogRenderer: React.FC<RoomDialogRendererProps> = ({
           onClick={descriptor.onClick}
         />
       );
-    case 'guanxing':
+    case RoomDialogType.GuanXing:
       return (
         <GuanXingDialog
           translator={translator}
@@ -91,7 +91,7 @@ export const RoomDialogRenderer: React.FC<RoomDialogRendererProps> = ({
           title={descriptor.title}
         />
       );
-    case 'wugufengdeng':
+    case RoomDialogType.WuGuFengDeng:
       return (
         <WuGuFengDengDialog
           translator={translator}
@@ -104,7 +104,7 @@ export const RoomDialogRenderer: React.FC<RoomDialogRendererProps> = ({
           onClick={descriptor.onClick}
         />
       );
-    case 'game_over':
+    case RoomDialogType.GameOver:
       return (
         <GameOverDialog
           translator={translator}

@@ -2,6 +2,7 @@ import { Languages, TranslationPack } from 'core/translations/translation_json_t
 import { ClientTranslationModule } from 'core/translations/translation_module.client';
 import { AnimationPosition } from './animations/position';
 import { RoomPresenter } from './room.presenter';
+import { RoomDialogType } from './room_dialog_descriptor';
 
 describe('Room UI Logic Decoupling & AnimationPosition', () => {
   test('AnimationPosition supports coordinate registration and safe fallback', () => {
@@ -41,11 +42,11 @@ describe('Room UI Logic Decoupling & AnimationPosition', () => {
     const store = presenter.createStore();
 
     presenter.openDialog({
-      type: 'card_selector',
+      type: RoomDialogType.CardSelector,
       options: [1, 2, 3],
       title: 'select a card',
     });
-    expect(store.dialogDescriptor?.type).toBe('card_selector');
+    expect(store.dialogDescriptor?.type).toBe(RoomDialogType.CardSelector);
     expect(store.selectorDialog).toBeUndefined();
 
     let called = false;
