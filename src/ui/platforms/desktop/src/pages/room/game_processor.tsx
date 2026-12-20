@@ -26,7 +26,6 @@ import { TranslationPack } from 'core/translations/translation_json_tool';
 import { ClientTranslationModule } from 'core/translations/translation_module.client';
 import { ElectronLoader } from 'electron_loader/electron_loader';
 import { ImageLoader } from 'image_loader/image_loader';
-import * as React from 'react';
 import { CharacterSkinInfo } from 'skins/skins';
 import { AudioService } from 'ui/audio/install';
 import { AskForPeachAction } from './actions/ask_for_peach_action';
@@ -37,12 +36,6 @@ import { SelectAction } from './actions/select_action';
 import { SkillUseAction } from './actions/skill_use_action';
 import { RoomPresenter } from './room.presenter';
 import { DisplayCardProp, RoomStore } from './room.store';
-import { CardDisplayDialog } from './ui/dialog/card_display_dialog/card_display_dialog';
-import { CardSelectorDialog } from './ui/dialog/card_selector_dialog/card_selector_dialog';
-import { CharacterSelectorDialog } from './ui/dialog/character_selector_dialog/character_selector_dialog';
-import { GameOverDialog } from './ui/dialog/game_over_dialog/game_over_dialog';
-import { GuanXingDialog } from './ui/dialog/guanxing_dialog/guanxing_dialog';
-import { WuGuFengDengDialog } from './ui/dialog/wugufengdeng_dialog/wugufengdeng_dialog';
 import { getSkinName } from './ui/switch_avatar/switch_skin';
 
 export class GameClientProcessor {
@@ -769,15 +762,12 @@ export class GameClientProcessor {
         this.presenter.broadcastUIUpdate();
       };
 
-      this.presenter.createDialog(
-        <CardDisplayDialog
-          onConfirm={onCloseDialog}
-          from={from}
-          translator={this.translator}
-          imageLoader={this.imageLoader}
-          cards={content.displayCards}
-        />,
-      );
+      this.presenter.openDialog({
+        type: 'card_display',
+        onConfirm: onCloseDialog,
+        from,
+        cards: content.displayCards,
+      });
     } else {
       const showCards = VirtualCard.getActualCards(content.displayCards).map(cardId => ({
         card: Sanguosha.getCardById(cardId),
@@ -1159,15 +1149,12 @@ export class GameClientProcessor {
       this.presenter.createIncomingConversation({ conversation: content.conversation, translator: this.translator });
     }
 
-    this.presenter.createDialog(
-      <CharacterSelectorDialog
-        imageLoader={this.imageLoader}
-        characterIds={content.characterIds}
-        onClick={this.isObserver ? undefined : onClick}
-        translator={this.translator}
-        selectedCharacters={selectedCharacters}
-      />,
-    );
+    this.presenter.openDialog({
+      type: 'character_selector',
+      characterIds: content.characterIds,
+      onClick: this.isObserver ? undefined : onClick,
+      selectedCharacters,
+    });
   }
 
   protected onHandleSyncGameCommonRulesEvent<T extends GameEventIdentifiers.SyncGameCommonRulesEvent>(
@@ -1486,15 +1473,12 @@ export class GameClientProcessor {
       this.store.room.broadcast(type, event);
     };
 
-    this.presenter.createDialog(
-      <CardSelectorDialog
-        imageLoader={this.imageLoader}
-        options={content.options}
-        onClick={this.isObserver ? undefined : onSelectedCard}
-        translator={this.translator}
-        title={content.customTitle}
-      />,
-    );
+    this.presenter.openDialog({
+      type: 'card_selector',
+      options: content.options,
+      onClick: this.isObserver ? undefined : onSelectedCard,
+      title: content.customTitle,
+    });
   }
 
   protected onHandleAskForChoosingCardWithConditionsEvent<
@@ -1582,16 +1566,13 @@ export class GameClientProcessor {
       this.presenter.broadcastUIUpdate();
     };
 
-    this.presenter.createDialog(
-      <CardSelectorDialog
-        options={content.cardIds || content.customCardFields!}
-        onClick={this.isObserver ? undefined : onSelectedCard}
-        translator={this.translator}
-        isCardDisabled={isCardDisabled}
-        imageLoader={this.imageLoader}
-        title={content.customTitle && this.translator.tr(content.customTitle)}
-      />,
-    );
+    this.presenter.openDialog({
+      type: 'card_selector',
+      options: content.cardIds || content.customCardFields!,
+      onClick: this.isObserver ? undefined : onSelectedCard,
+      isCardDisabled,
+      title: content.customTitle && this.translator.tr(content.customTitle),
+    });
 
     if (!EventPacker.isUncancellableEvent(content)) {
       this.presenter.enableActionButton('cancel');
@@ -1657,16 +1638,13 @@ export class GameClientProcessor {
     const matcher = content.cardMatcher && new CardMatcher(content.cardMatcher);
 
     const isCardDisabled = matcher ? (card: Card) => !matcher.match(card) : undefined;
-    this.presenter.createDialog(
-      <CardSelectorDialog
-        options={content.cardIds || content.customCardFields!}
-        onClick={this.isObserver ? undefined : onSelectedCard}
-        translator={this.translator}
-        isCardDisabled={isCardDisabled}
-        imageLoader={this.imageLoader}
-        title={content.customTitle}
-      />,
-    );
+    this.presenter.openDialog({
+      type: 'card_selector',
+      options: content.cardIds || content.customCardFields!,
+      onClick: this.isObserver ? undefined : onSelectedCard,
+      isCardDisabled,
+      title: content.customTitle,
+    });
 
     if (!EventPacker.isUncancellableEvent(content)) {
       this.presenter.enableActionButton('cancel');
@@ -1762,17 +1740,14 @@ export class GameClientProcessor {
     const { winnerIds, loserIds } = content;
     const winners = winnerIds.map(id => this.store.room.getPlayerById(id));
     const losers = loserIds.map(id => this.store.room.getPlayerById(id));
-    this.presenter.createDialog(
-      <GameOverDialog
-        imageLoader={this.imageLoader}
-        translator={this.translator}
-        electron={this.electron}
-        gameMode={this.store.room.Info.gameMode}
-        winners={winners}
-        losers={losers}
-        onBackingToWaitingRoom={this.store.room.Info.campaignMode ? undefined : this.onBackingToWaitingRoom}
-      />,
-    );
+    this.presenter.openDialog({
+      type: 'game_over',
+      electron: this.electron,
+      gameMode: this.store.room.Info.gameMode,
+      winners,
+      losers,
+      onBackingToWaitingRoom: this.store.room.Info.campaignMode ? undefined : this.onBackingToWaitingRoom,
+    });
     this.presenter.broadcastUIUpdate();
     this.store.room.gameOver();
   }
@@ -1877,25 +1852,21 @@ export class GameClientProcessor {
       this.store.room.broadcast(GameEventIdentifiers.AskForPlaceCardsInDileEvent, responseEvent);
     };
 
-    this.presenter.createDialog(
-      <GuanXingDialog
-        top={top}
-        topStackName={topStackName}
-        topMaxCard={topMaxCard}
-        topMinCard={topMinCard}
-        bottom={bottom}
-        bottomStackName={bottomStackName}
-        bottomMaxCard={bottomMaxCard}
-        bottomMinCard={bottomMinCard}
-        imageLoader={this.imageLoader}
-        translator={this.translator}
-        cards={cards}
-        presenter={this.presenter}
-        onConfirm={this.isObserver ? undefined : onConfirm}
-        movable={movable}
-        title={content.triggeredBySkills && content.triggeredBySkills[0]}
-      />,
-    );
+    this.presenter.openDialog({
+      type: 'guanxing',
+      top,
+      topStackName,
+      topMaxCard,
+      topMinCard,
+      bottom,
+      bottomStackName,
+      bottomMaxCard,
+      bottomMinCard,
+      cards,
+      onConfirm: this.isObserver ? undefined : onConfirm,
+      movable,
+      title: content.triggeredBySkills && content.triggeredBySkills[0],
+    });
   }
 
   protected async onHandleContinuouslyChoosingCard<T extends GameEventIdentifiers.AskForContinuouslyChoosingCardEvent>(
@@ -1923,40 +1894,34 @@ export class GameClientProcessor {
       this.store.room.broadcast(type, responseEvent);
     };
 
-    this.presenter.createDialog(
-      <WuGuFengDengDialog
-        imageLoader={this.imageLoader}
-        cards={content.cardIds}
-        selected={content.selected.map(selectedCard => ({
-          card: selectedCard.card,
-          playerObjectText:
-            selectedCard.player &&
-            TranslationPack.patchPlayerInTranslation(this.store.room.getPlayerById(selectedCard.player)),
-        }))}
-        translator={this.translator}
-        onClick={this.store.clientPlayerId === content.toId && !this.isObserver ? onClick : undefined}
-      />,
-    );
+    this.presenter.openDialog({
+      type: 'wugufengdeng',
+      cards: content.cardIds,
+      selected: content.selected.map(selectedCard => ({
+        card: selectedCard.card,
+        playerObjectText:
+          selectedCard.player &&
+          TranslationPack.patchPlayerInTranslation(this.store.room.getPlayerById(selectedCard.player)),
+      })),
+      onClick: this.store.clientPlayerId === content.toId && !this.isObserver ? onClick : undefined,
+    });
   }
   protected async onHandleObserveCardsEvent<T extends GameEventIdentifiers.ObserveCardsEvent>(
     type: T,
     content: ServerEventFinder<T>,
   ) {
-    this.presenter.createDialog(
-      <WuGuFengDengDialog
-        imageLoader={this.imageLoader}
-        cards={content.cardIds}
-        unselectable={true}
-        highlight={true}
-        selected={content.selected.map(selectedCard => ({
-          card: selectedCard.card,
-          playerObjectText:
-            selectedCard.player &&
-            TranslationPack.patchPlayerInTranslation(this.store.room.getPlayerById(selectedCard.player)),
-        }))}
-        translator={this.translator}
-      />,
-    );
+    this.presenter.openDialog({
+      type: 'wugufengdeng',
+      cards: content.cardIds,
+      unselectable: true,
+      highlight: true,
+      selected: content.selected.map(selectedCard => ({
+        card: selectedCard.card,
+        playerObjectText:
+          selectedCard.player &&
+          TranslationPack.patchPlayerInTranslation(this.store.room.getPlayerById(selectedCard.player)),
+      })),
+    });
   }
 
   protected async onHandleContinuouslyChoosingCardFinish<T extends GameEventIdentifiers.ObserveCardFinishEvent>(

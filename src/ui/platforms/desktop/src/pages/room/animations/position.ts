@@ -1,5 +1,4 @@
 import { PlayerId } from 'core/player/player_props';
-import { Precondition } from 'core/shares/libs/precondition/precondition';
 
 export type Point = {
   x: number;
@@ -14,10 +13,46 @@ export class AnimationPosition {
       }[]
     | undefined;
 
+  private registeredPositions = new Map<PlayerId, Point>();
+  private domCachedPositions = new Map<PlayerId, Point>();
+
   constructor() {
-    document.addEventListener('resize', () => {
-      this.positions = undefined;
-    });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', () => {
+        this.invalidateCache();
+      });
+    }
+  }
+
+  public invalidateCache() {
+    this.domCachedPositions.clear();
+    if (this.positions) {
+      for (const item of this.positions) {
+        if (!this.registeredPositions.has(item.playerId)) {
+          item.position = undefined;
+        }
+      }
+    }
+  }
+
+  public registerPosition(playerId: PlayerId, position: Point) {
+    this.registeredPositions.set(playerId, { x: position.x, y: position.y });
+    this.positions = this.positions || [];
+    const existing = this.positions.find(p => p.playerId === playerId);
+    if (existing) {
+      existing.position = { x: position.x, y: position.y };
+    } else {
+      this.positions.push({ playerId, position: { x: position.x, y: position.y } });
+    }
+  }
+
+  public unregisterPosition(playerId: PlayerId) {
+    this.registeredPositions.delete(playerId);
+  }
+
+  public clearRegisteredPositions() {
+    this.registeredPositions.clear();
+    this.invalidateCache();
   }
 
   insertPlayer(playerId: PlayerId) {
@@ -29,70 +64,77 @@ export class AnimationPosition {
     this.positions.push({ playerId });
   }
 
-  private calculatePlayerPosition(playerId: PlayerId) {
-    const playerCardElement = Precondition.exists(
-      document.getElementById(playerId),
-      `Unrendered player card of ${playerId}`,
-    );
-    const playerOffset = this.getOffset(playerCardElement);
-    const position = {
-      x: playerOffset.left + playerCardElement.clientWidth / 2,
-      y: playerOffset.top + playerCardElement.clientHeight / 2,
-    };
-
-    this.positions = this.positions || [];
-    const existingPosition = this.positions.find(position => position.playerId === playerId);
-    if (existingPosition) {
-      existingPosition.position = position;
-    } else {
-      this.positions.push({
-        playerId,
-        position,
-      });
+  private getFallbackCenter(): Point {
+    if (typeof window === 'undefined') {
+      return { x: 640, y: 360 };
     }
-  }
-
-  private calculateCurrentPlayerPosition(playerId: PlayerId) {
-    const playerCardElement = Precondition.exists(
-      document.getElementById(playerId),
-      `Unrendered player card of ${playerId}`,
-    );
-    const playerOffset = this.getOffset(playerCardElement);
-    const position = {
-      x: playerOffset.left + playerCardElement.clientWidth / 2,
-      y: playerOffset.top + 12,
-    };
-
-    this.positions = this.positions || [];
-    const existingPosition = this.positions.find(position => position.playerId === playerId);
-    if (existingPosition) {
-      existingPosition.position = position;
-    } else {
-      this.positions.push({
-        playerId,
-        position,
-      });
-    }
-  }
-
-  private getOffset(el: HTMLElement) {
-    const rect = el.getBoundingClientRect();
     return {
-      left: rect.left + window.scrollX,
-      top: rect.top + window.scrollY,
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
     };
   }
 
-  public getPosition(playerId: PlayerId, isCurrentPlayer?: boolean) {
-    if (isCurrentPlayer) {
-      this.calculateCurrentPlayerPosition(playerId);
-    } else {
-      this.calculatePlayerPosition(playerId);
+  private calculateDomPosition(playerId: PlayerId, isCurrentPlayer?: boolean): Point | undefined {
+    if (typeof document === 'undefined') {
+      return undefined;
+    }
+    const playerCardElement = document.getElementById(playerId);
+    if (!playerCardElement) {
+      return undefined;
     }
 
-    return Precondition.exists(
-      this.positions!.find(position => position.playerId === playerId),
-      `player ${playerId} not found`,
-    ).position!;
+    const rect = playerCardElement.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      return undefined;
+    }
+
+    const left = rect.left + window.scrollX;
+    const top = rect.top + window.scrollY;
+    const position: Point = isCurrentPlayer
+      ? {
+          x: left + playerCardElement.clientWidth / 2,
+          y: top + 12,
+        }
+      : {
+          x: left + playerCardElement.clientWidth / 2,
+          y: top + playerCardElement.clientHeight / 2,
+        };
+
+    this.domCachedPositions.set(playerId, position);
+    this.positions = this.positions || [];
+    const existingPosition = this.positions.find(pos => pos.playerId === playerId);
+    if (existingPosition) {
+      existingPosition.position = position;
+    } else {
+      this.positions.push({
+        playerId,
+        position,
+      });
+    }
+    return position;
+  }
+
+  public getPosition(playerId: PlayerId, isCurrentPlayer?: boolean): Point {
+    const registered = this.registeredPositions.get(playerId);
+    if (registered) {
+      return registered;
+    }
+
+    const cached = this.domCachedPositions.get(playerId);
+    if (cached) {
+      return cached;
+    }
+
+    const computed = this.calculateDomPosition(playerId, isCurrentPlayer);
+    if (computed) {
+      return computed;
+    }
+
+    const existing = this.positions?.find(position => position.playerId === playerId)?.position;
+    if (existing) {
+      return existing;
+    }
+
+    return this.getFallbackCenter();
   }
 }
