@@ -1,13 +1,12 @@
 import { AiLibrary } from 'core/ai/ai_lib';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
-import { CardId } from 'core/cards/libs/card_props';
+import { CardColor, CardId } from 'core/cards/libs/card_props';
 import type { ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
 import type { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import type { Room } from 'core/room/room';
 import { getCardColor, getCardPoint, getTargetCandidates, sortCardsByValue } from './ai_helpers';
-import { CardColor, CardSuit } from 'core/cards/libs/card_props';
 
 function normalizeSkillName(skillName: string): string {
   let normalized = String(skillName || '').replace(/^[#~]+/, '');
@@ -109,10 +108,7 @@ function findCardListField(customCardFields: Record<string, CardId[] | number>, 
   return [];
 }
 
-function findOpponentCardListField(
-  customCardFields: Record<string, CardId[] | number>,
-  aiCards: CardId[],
-): CardId[] {
+function findOpponentCardListField(customCardFields: Record<string, CardId[] | number>, aiCards: CardId[]): CardId[] {
   for (const value of Object.values(customCardFields)) {
     if (value instanceof Array && !value.some(cardId => aiCards.includes(cardId))) {
       return value;
@@ -289,7 +285,8 @@ export function handleAskForChoosingOptionsEvent(
   if (hasTriggeredSkill(content, 'jujian')) {
     const recover = optionIncludes(options, 'recover');
     const draw = optionIncludes(options, 'draw');
-    const restore = optionIncludes(options, 'restore') || optionIncludes(options, 'reset') || optionIncludes(options, 'turn');
+    const restore =
+      optionIncludes(options, 'restore') || optionIncludes(options, 'reset') || optionIncludes(options, 'turn');
     if (ai && ai.isInjured() && recover) {
       return select(recover);
     }
@@ -583,7 +580,9 @@ export function handleAskForChoosingCardEvent(
           }
         })
       : allCards;
-    const selected = sortCardsByValue([...new Set(filtered)], room).reverse().slice(0, maxAmount);
+    const selected = sortCardsByValue([...new Set(filtered)], room)
+      .reverse()
+      .slice(0, maxAmount);
     return {
       fromId: toId,
       selectedCards: selected,
@@ -612,9 +611,7 @@ export function handleAskForChoosingCardEvent(
   }
   if (hasTriggeredSkill(content, 'gongxin')) {
     const matcher = cardMatcher ? new CardMatcher(cardMatcher) : undefined;
-    const matchingCards = matcher
-      ? cardIds.filter(cardId => matcher.match(Sanguosha.getCardById(cardId)))
-      : cardIds;
+    const matchingCards = matcher ? cardIds.filter(cardId => matcher.match(Sanguosha.getCardById(cardId))) : cardIds;
     if (matchingCards.length === 0) {
       return {
         fromId: toId,
@@ -648,7 +645,11 @@ export function handleAskForChoosingCardEvent(
       selectedCards: selected,
     } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent>;
   }
-  if (hasTriggeredSkill(content, 'feijun') || hasTriggeredSkill(content, 'zhafu') || hasTriggeredSkill(content, 'shuaiyan')) {
+  if (
+    hasTriggeredSkill(content, 'feijun') ||
+    hasTriggeredSkill(content, 'zhafu') ||
+    hasTriggeredSkill(content, 'shuaiyan')
+  ) {
     const selected = chooseCheapestCards(room, cardIds, maxAmount);
     return {
       fromId: toId,
@@ -804,14 +805,8 @@ export function handleAskForCardEvent(
     skills.includes('cuijian') ||
     skills.includes('panshi')
   ) {
-    const amount =
-      content.cardAmount ||
-      (content.cardAmountRange ? content.cardAmountRange[0] : 1) ||
-      1;
-    const areas: PlayerCardsArea[] = (content as any).fromArea || [
-      PlayerCardsArea.HandArea,
-      PlayerCardsArea.EquipArea,
-    ];
+    const amount = content.cardAmount || (content.cardAmountRange ? content.cardAmountRange[0] : 1) || 1;
+    const areas: PlayerCardsArea[] = (content as any).fromArea || [PlayerCardsArea.HandArea, PlayerCardsArea.EquipArea];
     const cards: CardId[] = [];
     for (const area of areas) {
       try {
@@ -863,24 +858,28 @@ export function handleAskForChoosingCardWithConditionsEvent(
   if (ownSelectable.length >= 4) {
     const cards = pickDistinctSuits(ownSelectable, 4);
     if (cards.length === 4) {
-      return { fromId: ai.Id, selectedCards: cards } as ClientEventFinder<
-        GameEventIdentifiers.AskForChoosingCardWithConditionsEvent
-      >;
+      return {
+        fromId: ai.Id,
+        selectedCards: cards,
+      } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardWithConditionsEvent>;
     }
   }
   if (ai.isInjured() && ownSelectable.length >= 3) {
     const cards = pickDistinctSuits(ownSelectable, 3);
     if (cards.length === 3) {
-      return { fromId: ai.Id, selectedCards: cards } as ClientEventFinder<
-        GameEventIdentifiers.AskForChoosingCardWithConditionsEvent
-      >;
+      return {
+        fromId: ai.Id,
+        selectedCards: cards,
+      } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardWithConditionsEvent>;
     }
   }
   const enemySelectable = enemyField.filter(card => room.canDropCard(ai.Id, card));
   if (ownSelectable.length >= 2 && enemySelectable.length >= 2) {
     const ownCards = pickDistinctSuits(ownSelectable, 2);
     const enemyCards = pickDistinctSuits(
-      enemySelectable.filter(card => !ownCards.some(own => Sanguosha.getCardById(own).Suit === Sanguosha.getCardById(card).Suit)),
+      enemySelectable.filter(
+        card => !ownCards.some(own => Sanguosha.getCardById(own).Suit === Sanguosha.getCardById(card).Suit),
+      ),
       2,
     );
     if (ownCards.length === 2 && enemyCards.length >= 1) {

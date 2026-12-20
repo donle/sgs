@@ -1,24 +1,16 @@
-import type { CardId } from 'core/cards/libs/card_props';
-import type {
-  ClientEventFinder,
-  GameEventIdentifiers,
-  ServerEventFinder,
-} from 'core/event/event';
-import type { Room } from 'core/room/room';
-import { ActiveSkill } from 'core/skills/skill';
-import type { TriggerSkill } from 'core/skills/skill';
-import { Sanguosha } from 'core/game/engine';
 import type { ActiveSkillTrigger } from 'core/ai/ai_skill_trigger';
 import { ActiveSkillTriggerClass } from 'core/ai/skills/base/active_skill_trigger';
 import { BaseSkillTrigger } from 'core/ai/skills/base/base_trigger';
 import { TriggerSkillTriggerClass } from 'core/ai/skills/base/trigger_skill_trigger';
+import type { CardId } from 'core/cards/libs/card_props';
+import type { ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
+import { Sanguosha } from 'core/game/engine';
 import type { Player } from 'core/player/player';
-import {
-  findCardSkillTargets,
-  findSkillParams,
-} from './ai_helpers';
+import type { Room } from 'core/room/room';
+import { ActiveSkill } from 'core/skills/skill';
+import type { TriggerSkill } from 'core/skills/skill';
 import { buildGenericActiveSkillUse } from './active_skill_strategies';
-import { buildGenericTriggerSkillResponse } from './trigger_skill_strategies';
+import { findCardSkillTargets } from './ai_helpers';
 import {
   handleAskForCardDisplayEvent,
   handleAskForCardEvent,
@@ -32,6 +24,7 @@ import {
   handleAskForPinDianCardEvent,
   handleAskForPlaceCardsInDileEvent,
 } from './choice_handlers';
+import { buildGenericTriggerSkillResponse } from './trigger_skill_strategies';
 
 const cardSkillTargetModes: Record<string, any> = {
   lightning: 'self',
@@ -46,13 +39,7 @@ function safeCanUse(room: Room, ai: Player, skill: ActiveSkill, cardId?: CardId)
   }
 }
 
-const HIGH_PRIORITY_CARDS = [
-  'wuzhongshengyou',
-  'shunshouqianyang',
-  'guohechaiqiao',
-  'lebusishu',
-  'bingliangcunduan',
-];
+const HIGH_PRIORITY_CARDS = ['wuzhongshengyou', 'shunshouqianyang', 'guohechaiqiao', 'lebusishu', 'bingliangcunduan'];
 
 const SKILLS_AFTER_HIGH_PRIORITY_CARDS = new Set([
   'mou_zhiheng',
@@ -121,12 +108,7 @@ export class GenericActiveSkillTrigger extends ActiveSkillTriggerClass<ActiveSki
     return sortedActions;
   }
 
-  public readonly skillTrigger = ((
-    room: Room,
-    ai: Player,
-    skill: ActiveSkill,
-    skillInCard?: CardId,
-  ) => {
+  public readonly skillTrigger = ((room: Room, ai: Player, skill: ActiveSkill, skillInCard?: CardId) => {
     if (skillInCard !== undefined) {
       if (!safeCanUse(room, ai, skill, skillInCard)) {
         return undefined;

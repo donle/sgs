@@ -48,9 +48,7 @@ function hasHighPindianCard(ai: Player, threshold = 9): boolean {
 }
 
 function hasPlayableSlash(room: Room, ai: Player): boolean {
-  return (
-    AiLibrary.findAvailableCardsToUse(room, ai, new CardMatcher({ generalName: ['slash'] })).length > 0
-  );
+  return AiLibrary.findAvailableCardsToUse(room, ai, new CardMatcher({ generalName: ['slash'] })).length > 0;
 }
 
 function pickFirstValidTarget(
@@ -310,10 +308,7 @@ function buildAnXuUse(room: Room, ai: Player, skill: ActiveSkill): SkillUseParam
 function buildYongJinUse(room: Room, ai: Player, skill: ActiveSkill): SkillUseParams | undefined {
   const enemiesWithEquip = getEnemies(room, ai)
     .filter(enemy => enemy.getCardIds(PlayerCardsArea.EquipArea).length > 0)
-    .sort(
-      (a, b) =>
-        b.getCardIds(PlayerCardsArea.EquipArea).length - a.getCardIds(PlayerCardsArea.EquipArea).length,
-    );
+    .sort((a, b) => b.getCardIds(PlayerCardsArea.EquipArea).length - a.getCardIds(PlayerCardsArea.EquipArea).length);
   const recipients = [ai, ...getFriends(room, ai)];
   for (const from of enemiesWithEquip) {
     for (const to of recipients) {
@@ -430,19 +425,17 @@ function buildQiangXiUse(room: Room, ai: Player, skill: ActiveSkill): SkillUsePa
     return undefined;
   }
   const weaponCards = sortCardsByValue(
-    ai
-      .getPlayerCards()
-      .filter(cardId => {
-        try {
-          return (
-            room.canDropCard(ai.Id, cardId) &&
-            Sanguosha.getCardById(cardId).is(CardType.Weapon) &&
-            skill.isAvailableCard(ai.Id, room, cardId, [], [])
-          );
-        } catch {
-          return false;
-        }
-      }),
+    ai.getPlayerCards().filter(cardId => {
+      try {
+        return (
+          room.canDropCard(ai.Id, cardId) &&
+          Sanguosha.getCardById(cardId).is(CardType.Weapon) &&
+          skill.isAvailableCard(ai.Id, room, cardId, [], [])
+        );
+      } catch {
+        return false;
+      }
+    }),
     room,
   );
   const cards = weaponCards.length > 0 ? [weaponCards[0]] : [];
@@ -469,16 +462,10 @@ function buildSongCiUse(room: Room, ai: Player, skill: ActiveSkill): SkillUsePar
   const candidates = [
     ...getEnemies(room, ai)
       .filter(enemy => enemy.getCardIds(PlayerCardsArea.HandArea).length > enemy.Hp)
-      .sort(
-        (a, b) =>
-          b.getCardIds(PlayerCardsArea.HandArea).length - a.getCardIds(PlayerCardsArea.HandArea).length,
-      ),
+      .sort((a, b) => b.getCardIds(PlayerCardsArea.HandArea).length - a.getCardIds(PlayerCardsArea.HandArea).length),
     ...getFriends(room, ai)
       .filter(friend => friend.getCardIds(PlayerCardsArea.HandArea).length <= friend.Hp)
-      .sort(
-        (a, b) =>
-          a.getCardIds(PlayerCardsArea.HandArea).length - b.getCardIds(PlayerCardsArea.HandArea).length,
-      ),
+      .sort((a, b) => a.getCardIds(PlayerCardsArea.HandArea).length - b.getCardIds(PlayerCardsArea.HandArea).length),
   ];
   for (const target of candidates) {
     try {
@@ -497,9 +484,7 @@ function buildPaiYiUse(room: Room, ai: Player, skill: ActiveSkill): SkillUsePara
   const friends = getFriends(room, ai);
   const ordered = [
     ...enemies.filter(
-      enemy =>
-        enemy.getCardIds(PlayerCardsArea.HandArea).length + 2 >
-        ai.getCardIds(PlayerCardsArea.HandArea).length,
+      enemy => enemy.getCardIds(PlayerCardsArea.HandArea).length + 2 > ai.getCardIds(PlayerCardsArea.HandArea).length,
     ),
     ...friends,
   ];
@@ -540,8 +525,7 @@ function buildJianYuUse(room: Room, ai: Player, skill: ActiveSkill): SkillUsePar
 
 function buildGanLuUse(room: Room, ai: Player, skill: ActiveSkill): SkillUseParams | undefined {
   const enemies = getEnemies(room, ai).sort(
-    (a, b) =>
-      b.getCardIds(PlayerCardsArea.EquipArea).length - a.getCardIds(PlayerCardsArea.EquipArea).length,
+    (a, b) => b.getCardIds(PlayerCardsArea.EquipArea).length - a.getCardIds(PlayerCardsArea.EquipArea).length,
   );
   if (ai.getCardIds(PlayerCardsArea.EquipArea).length === 0) {
     for (const enemy of enemies) {
@@ -784,8 +768,14 @@ function buildMouLiUse(room: Room, ai: Player, skill: ActiveSkill): SkillUsePara
 
 function buildShamengUse(room: Room, ai: Player, skill: ActiveSkill): SkillUseParams | undefined {
   const handCards = ai.getCardIds(PlayerCardsArea.HandArea);
-  const black = sortCardsByValue(handCards.filter(card => getCardColor(card) === CardColor.Black), room);
-  const red = sortCardsByValue(handCards.filter(card => getCardColor(card) === CardColor.Red), room);
+  const black = sortCardsByValue(
+    handCards.filter(card => getCardColor(card) === CardColor.Black),
+    room,
+  );
+  const red = sortCardsByValue(
+    handCards.filter(card => getCardColor(card) === CardColor.Red),
+    room,
+  );
   const cards = black.length >= 2 ? black.slice(0, 2) : red.length >= 2 ? red.slice(0, 2) : [];
   if (cards.length < 2) {
     return undefined;
@@ -1124,10 +1114,7 @@ function buildZhanYiUse(room: Room, ai: Player, skill: ActiveSkill): SkillUsePar
   ];
   for (const cardId of ordered) {
     try {
-      if (
-        skill.isAvailableCard(ai.Id, room, cardId, [], []) &&
-        skill.cardFilter(room, ai, [cardId], [])
-      ) {
+      if (skill.isAvailableCard(ai.Id, room, cardId, [], []) && skill.cardFilter(room, ai, [cardId], [])) {
         return { cardIds: [cardId] };
       }
     } catch {
@@ -1272,10 +1259,7 @@ const activeSkillAiConfigs: Record<string, ActiveSkillAiConfig> = {
     target: (room, ai) =>
       getEnemies(room, ai)
         .filter(enemy => enemy.Gender === CharacterGender.Male)
-        .sort(
-          (a, b) =>
-            b.getCardIds(PlayerCardsArea.HandArea).length - a.getCardIds(PlayerCardsArea.HandArea).length,
-        ),
+        .sort((a, b) => b.getCardIds(PlayerCardsArea.HandArea).length - a.getCardIds(PlayerCardsArea.HandArea).length),
     maxTargets: 1,
     maxCards: 1,
     use: (room, ai) => ai.getPlayerCards().length > 0,
@@ -1361,11 +1345,7 @@ export function getActiveSkillAiConfig(skillName: string): ActiveSkillAiConfig {
   return activeSkillAiConfigs[skillName] || { target: 'enemy', maxCards: 3 };
 }
 
-export function buildGenericActiveSkillUse(
-  room: Room,
-  ai: Player,
-  skill: ActiveSkill,
-): SkillUseParams | undefined {
+export function buildGenericActiveSkillUse(room: Room, ai: Player, skill: ActiveSkill): SkillUseParams | undefined {
   const config = getActiveSkillAiConfig(skill.Name);
   if (!safeCanUse(room, ai, skill)) {
     return undefined;

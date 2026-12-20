@@ -2,17 +2,16 @@ import { AiLibrary } from 'core/ai/ai_lib';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
-import { JudgeMatcher, JudgeMatcherEnum } from 'core/shares/libs/judge_matchers';
 import { PlayerPhase } from 'core/game/stage_processor';
 import type { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerRole } from 'core/player/player_props';
 import type { Room } from 'core/room/room';
+import { JudgeMatcher, JudgeMatcherEnum } from 'core/shares/libs/judge_matchers';
 import type { TriggerSkill } from 'core/skills/skill';
 import {
   BuildSkillParamsOptions,
   findSkillParams,
   findSubsetsWithPointSum,
-  getTargetCandidates,
   SkillParams,
   sortCardsByValue,
   TargetMode,
@@ -20,7 +19,9 @@ import {
 
 export interface TriggerSkillAiConfig extends BuildSkillParamsOptions {
   target?: TargetMode;
-  invoke?: boolean | ((room: Room, ai: Player, skill: TriggerSkill, onEvent?: ServerEventFinder<GameEventIdentifiers>) => boolean);
+  invoke?:
+    | boolean
+    | ((room: Room, ai: Player, skill: TriggerSkill, onEvent?: ServerEventFinder<GameEventIdentifiers>) => boolean);
   customBuild?: (
     room: Room,
     ai: Player,
@@ -45,11 +46,7 @@ function getFriends(room: Room, ai: Player) {
   return AiLibrary.sortFriendsFromWeakToStrong(room, ai);
 }
 
-function isFriendlyEventTarget(
-  room: Room,
-  ai: Player,
-  onEvent?: ServerEventFinder<GameEventIdentifiers>,
-): boolean {
+function isFriendlyEventTarget(room: Room, ai: Player, onEvent?: ServerEventFinder<GameEventIdentifiers>): boolean {
   if (!onEvent) {
     return false;
   }
@@ -140,7 +137,6 @@ function buildMoveFieldCardPair(room: Room, ai: Player): Player[] {
   return [...sources, ...recipients];
 }
 
-
 function getDyingPlayerId(onEvent?: ServerEventFinder<GameEventIdentifiers>): string | undefined {
   const content = onEvent as any;
   return content?.dying || content?.toId;
@@ -229,8 +225,7 @@ function getJudgeReplacementContext(
   }
   try {
     const target = room.getPlayerById(targetId);
-    const targetFriendly =
-      target.Id === ai.Id || AiLibrary.areTheyFriendly(ai, target, room.Info.gameMode);
+    const targetFriendly = target.Id === ai.Id || AiLibrary.areTheyFriendly(ai, target, room.Info.gameMode);
     const currentCard = Sanguosha.getCardById(judgeCardId);
     const currentResult = JudgeMatcher.onJudge(matcher, currentCard);
     const trueGood = isJudgeTrueGoodForTarget(matcher);
@@ -341,15 +336,13 @@ function buildHaoShiUse(room: Room, ai: Player, skill: TriggerSkill): SkillParam
 }
 
 function buildZiShouReforgeUse(room: Room, ai: Player, skill: TriggerSkill): SkillParams | undefined {
-  const hand = ai
-    .getCardIds(PlayerCardsArea.HandArea)
-    .filter(cardId => {
-      try {
-        return room.canDropCard(ai.Id, cardId);
-      } catch {
-        return false;
-      }
-    });
+  const hand = ai.getCardIds(PlayerCardsArea.HandArea).filter(cardId => {
+    try {
+      return room.canDropCard(ai.Id, cardId);
+    } catch {
+      return false;
+    }
+  });
   if (hand.length === 0) {
     return undefined;
   }
@@ -969,10 +962,7 @@ const triggerSkillInvokeConfigs: Record<string, TriggerSkillAiConfig> = {
       if (content?.to === PlayerPhase.PlayCardStage) {
         return ai.getPlayerCards().length > 0;
       }
-      return (
-        content?.to === PlayerPhase.JudgeStage ||
-        content?.to === PlayerPhase.DropCardStage
-      );
+      return content?.to === PlayerPhase.JudgeStage || content?.to === PlayerPhase.DropCardStage;
     },
   },
   fangquan: {
@@ -993,17 +983,10 @@ const triggerSkillInvokeConfigs: Record<string, TriggerSkillAiConfig> = {
     },
   },
   jushou: {
-    invoke: (room, ai) =>
-      ai.isFaceUp() &&
-      (ai.getCardIds(PlayerCardsArea.HandArea).length <= 3 || ai.Hp <= 2),
+    invoke: (room, ai) => ai.isFaceUp() && (ai.getCardIds(PlayerCardsArea.HandArea).length <= 3 || ai.Hp <= 2),
   },
   haoshi: {
-    invoke: (room, ai) => {
-      return (
-        getFriends(room, ai).length > 0 ||
-        ai.getCardIds(PlayerCardsArea.HandArea).length <= 2
-      );
-    },
+    invoke: (room, ai) => getFriends(room, ai).length > 0 || ai.getCardIds(PlayerCardsArea.HandArea).length <= 2,
   },
   '#shuangxiong': { invoke: true },
   '#shenshi': { invoke: true },

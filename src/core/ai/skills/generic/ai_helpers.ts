@@ -1,11 +1,7 @@
 import { AiLibrary } from 'core/ai/ai_lib';
 import { CardColor, CardId } from 'core/cards/libs/card_props';
 import { CharacterGender } from 'core/characters/character';
-import type {
-  ClientEventFinder,
-  GameEventIdentifiers,
-  ServerEventFinder,
-} from 'core/event/event';
+import type { ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
 import type { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
@@ -71,7 +67,13 @@ export function isFriendly(room: Room, a: Player, b: Player): boolean {
   return AiLibrary.areTheyFriendly(a, b, room.Info.gameMode);
 }
 
-export function sortCardsByValue(cards: CardId[], room?: Room, ai?: Player, skill?: Skill, sort?: BuildSkillParamsOptions['cardSort']): CardId[] {
+export function sortCardsByValue(
+  cards: CardId[],
+  room?: Room,
+  ai?: Player,
+  skill?: Skill,
+  sort?: BuildSkillParamsOptions['cardSort'],
+): CardId[] {
   const copy = [...cards];
   if (sort) {
     return copy.sort((a, b) => sort(a, b, room!, ai!, skill!));
@@ -115,15 +117,13 @@ export function getTargetCandidates(room: Room, ai: Player, mode: TargetMode, sk
     case 'richest-enemy':
       return unique(
         [...enemies].sort(
-          (a, b) =>
-            b.getCardIds(PlayerCardsArea.HandArea).length - a.getCardIds(PlayerCardsArea.HandArea).length,
+          (a, b) => b.getCardIds(PlayerCardsArea.HandArea).length - a.getCardIds(PlayerCardsArea.HandArea).length,
         ),
       );
     case 'equip-enemy':
       return unique(
         [...enemies].sort(
-          (a, b) =>
-            b.getCardIds(PlayerCardsArea.EquipArea).length - a.getCardIds(PlayerCardsArea.EquipArea).length,
+          (a, b) => b.getCardIds(PlayerCardsArea.EquipArea).length - a.getCardIds(PlayerCardsArea.EquipArea).length,
         ),
       );
     case 'male-enemy':
@@ -228,22 +228,10 @@ function getAreaCardsForWholeTrial(room: Room, ai: Player, skill: Skill): CardId
   return result;
 }
 
-function validateCardSequence(
-  room: Room,
-  ai: Player,
-  skill: Skill,
-  cards: CardId[],
-  containerCard?: CardId,
-): boolean {
+function validateCardSequence(room: Room, ai: Player, skill: Skill, cards: CardId[], containerCard?: CardId): boolean {
   const selected: CardId[] = [];
   for (const cardId of cards) {
-    if (
-      !safeCall(
-        () =>
-          (skill as any).isAvailableCard(ai.Id, room, cardId, selected, [], containerCard),
-        false,
-      )
-    ) {
+    if (!safeCall(() => (skill as any).isAvailableCard(ai.Id, room, cardId, selected, [], containerCard), false)) {
       return false;
     }
     selected.push(cardId);
@@ -264,7 +252,14 @@ function findTargetsForCards(
   preferMinTargets: boolean,
 ): PlayerId[] | undefined {
   const candidates = getTargetCandidates(room, ai, targetMode, skill).filter(
-    player => player.Id !== ai.Id || targetMode === 'self' || targetMode === 'friend-or-self' || targetMode === 'wounded-friend-or-self' || targetMode === 'any' || targetMode === 'male-friend-or-self' || typeof targetMode === 'function',
+    player =>
+      player.Id !== ai.Id ||
+      targetMode === 'self' ||
+      targetMode === 'friend-or-self' ||
+      targetMode === 'wounded-friend-or-self' ||
+      targetMode === 'any' ||
+      targetMode === 'male-friend-or-self' ||
+      typeof targetMode === 'function',
   );
 
   if (maxTargets <= 0) {
@@ -320,15 +315,7 @@ function findTargetsForCards(
       for (let i = startIndex; i < candidates.length; i++) {
         const target = candidates[i];
         const canPick = safeCall(
-          () =>
-            (skill as any).isAvailableTarget(
-              ai.Id,
-              room,
-              target.Id,
-              cards,
-              picked,
-              containerCard,
-            ),
+          () => (skill as any).isAvailableTarget(ai.Id, room, target.Id, cards, picked, containerCard),
           false,
         );
         if (!canPick) {
@@ -359,18 +346,9 @@ export function findSkillParams(
   options: BuildSkillParamsOptions = {},
 ): SkillParams | undefined {
   const numberOfTargets = getNumberOfTargets(skill);
-  let minTargets =
-    options.minTargets !== undefined
-      ? options.minTargets
-      : numberOfTargets
-      ? numberOfTargets.min
-      : 0;
+  let minTargets = options.minTargets !== undefined ? options.minTargets : numberOfTargets ? numberOfTargets.min : 0;
   let maxTargets =
-    options.maxTargets !== undefined
-      ? options.maxTargets
-      : numberOfTargets
-      ? numberOfTargets.max
-      : minTargets;
+    options.maxTargets !== undefined ? options.maxTargets : numberOfTargets ? numberOfTargets.max : minTargets;
 
   if (options.ignoreTargets) {
     minTargets = 0;
@@ -397,10 +375,7 @@ export function findSkillParams(
     if (toIds === undefined) {
       return undefined;
     }
-    const valid = safeCall(
-      () => (skill as any).cardFilter(room, ai, [], toIds, options.containerCard),
-      false,
-    );
+    const valid = safeCall(() => (skill as any).cardFilter(room, ai, [], toIds, options.containerCard), false);
     return valid ? { cardIds: [], toIds } : undefined;
   }
 
@@ -474,15 +449,7 @@ export function findSkillParams(
           continue;
         }
         const canPick = safeCall(
-          () =>
-            (skill as any).isAvailableCard(
-              ai.Id,
-              room,
-              cardId,
-              picked,
-              [],
-              options.containerCard,
-            ),
+          () => (skill as any).isAvailableCard(ai.Id, room, cardId, picked, [], options.containerCard),
           false,
         );
         if (!canPick) {
@@ -527,18 +494,9 @@ export function findCardSkillTargets(
   options: BuildSkillParamsOptions = {},
 ): PlayerId[] | undefined {
   const numberOfTargets = getNumberOfTargets(skill);
-  let minTargets =
-    options.minTargets !== undefined
-      ? options.minTargets
-      : numberOfTargets
-      ? numberOfTargets.min
-      : 0;
+  let minTargets = options.minTargets !== undefined ? options.minTargets : numberOfTargets ? numberOfTargets.min : 0;
   let maxTargets =
-    options.maxTargets !== undefined
-      ? options.maxTargets
-      : numberOfTargets
-      ? numberOfTargets.max
-      : minTargets;
+    options.maxTargets !== undefined ? options.maxTargets : numberOfTargets ? numberOfTargets.max : minTargets;
   if (options.ignoreTargets) {
     minTargets = 0;
     maxTargets = 0;
@@ -591,13 +549,7 @@ export function findCardSkillTargets(
       }
       for (let i = startIndex; i < candidates.length; i++) {
         const target = candidates[i];
-        if (
-          safeCall(
-            () =>
-              (skill as any).isAvailableTarget(ai.Id, room, target.Id, [], picked, cardId),
-            false,
-          )
-        ) {
+        if (safeCall(() => (skill as any).isAvailableTarget(ai.Id, room, target.Id, [], picked, cardId), false)) {
           picked.push(target.Id);
           dfs(i + 1);
           picked.pop();
@@ -661,7 +613,11 @@ export function findSubsetsWithPointSum(
   return results.slice(0, options.maxResults ?? 10);
 }
 
-export function toSkillUseEvent(ai: Player, params: SkillParams, skillName: string): ClientEventFinder<GameEventIdentifiers.SkillUseEvent> {
+export function toSkillUseEvent(
+  ai: Player,
+  params: SkillParams,
+  skillName: string,
+): ClientEventFinder<GameEventIdentifiers.SkillUseEvent> {
   return {
     fromId: ai.Id,
     skillName,
@@ -670,7 +626,11 @@ export function toSkillUseEvent(ai: Player, params: SkillParams, skillName: stri
   };
 }
 
-export function toSkillUseEventWithEmptyCards(ai: Player, params: SkillParams, skillName: string): ClientEventFinder<GameEventIdentifiers.SkillUseEvent> {
+export function toSkillUseEventWithEmptyCards(
+  ai: Player,
+  params: SkillParams,
+  skillName: string,
+): ClientEventFinder<GameEventIdentifiers.SkillUseEvent> {
   // Some skills use `if (event.cardIds)` as an option discriminator and explicitly need an array.
   const result: ClientEventFinder<GameEventIdentifiers.SkillUseEvent> = {
     fromId: ai.Id,
