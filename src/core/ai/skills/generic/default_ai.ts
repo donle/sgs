@@ -21,6 +21,7 @@ import {
   handleAskForChoosingCardWithConditionsEvent,
   handleAskForChoosingOptionsEvent,
   handleAskForChoosingPlayerEvent,
+  handleAskForContinuouslyChoosingCardEvent,
   handleAskForPinDianCardEvent,
   handleAskForPlaceCardsInDileEvent,
 } from './choice_handlers';
@@ -219,6 +220,13 @@ export class GenericActiveSkillTrigger extends ActiveSkillTriggerClass<ActiveSki
   ): ClientEventFinder<T> | undefined {
     return handleAskForChoosingCardWithConditionsEvent(content as any, room) as any;
   }
+
+  onAskForContinuouslyChoosingCardEvent<T extends GameEventIdentifiers.AskForContinuouslyChoosingCardEvent>(
+    content: ServerEventFinder<T>,
+    room: Room,
+  ): ClientEventFinder<T> | undefined {
+    return handleAskForContinuouslyChoosingCardEvent(content as any, room) as any;
+  }
 }
 
 export class GenericTriggerSkillTrigger extends TriggerSkillTriggerClass<TriggerSkill> {
@@ -314,10 +322,21 @@ export class GenericTriggerSkillTrigger extends TriggerSkillTriggerClass<Trigger
   ): ClientEventFinder<T> | undefined {
     return handleAskForChoosingCardWithConditionsEvent(content as any, room) as any;
   }
+
+  onAskForContinuouslyChoosingCardEvent<T extends GameEventIdentifiers.AskForContinuouslyChoosingCardEvent>(
+    content: ServerEventFinder<T>,
+    room: Room,
+  ): ClientEventFinder<T> | undefined {
+    return handleAskForContinuouslyChoosingCardEvent(content as any, room) as any;
+  }
 }
 
 const genericActiveSkillTrigger = new GenericActiveSkillTrigger();
 const genericTriggerSkillTrigger = new GenericTriggerSkillTrigger();
+
+export function isDefaultGenericAiTrigger(trigger: BaseSkillTrigger | undefined): boolean {
+  return trigger === genericActiveSkillTrigger || trigger === genericTriggerSkillTrigger;
+}
 
 /**
  * Factory used by the skill constructor wrapper to give every active/trigger

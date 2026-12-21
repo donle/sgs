@@ -1,6 +1,8 @@
 import { AiLibrary } from 'core/ai/ai_lib';
+import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
+import { EventPacker } from 'core/event/event_packer';
 import { Sanguosha } from 'core/game/engine';
 import { PlayerPhase } from 'core/game/stage_processor';
 import type { Player } from 'core/player/player';
@@ -12,6 +14,9 @@ import {
   BuildSkillParamsOptions,
   findSkillParams,
   findSubsetsWithPointSum,
+  getCardPoint,
+  getNumberOfTargets,
+  isDefensiveCard,
   SkillParams,
   sortCardsByValue,
   TargetMode,
@@ -575,6 +580,263 @@ function buildXingZuoTargets(room: Room, ai: Player): Player[] {
     .sort((a, b) => getHandCount(a) - getHandCount(b));
 }
 
+function isEnemyOf(room: Room, ai: Player, playerId?: string): boolean {
+  if (!playerId || playerId === ai.Id) {
+    return false;
+  }
+  try {
+    return !AiLibrary.areTheyFriendly(ai, room.getPlayerById(playerId), room.Info.gameMode);
+  } catch {
+    return false;
+  }
+}
+
+function isFriendOf(room: Room, ai: Player, playerId?: string): boolean {
+  if (!playerId) {
+    return false;
+  }
+  if (playerId === ai.Id) {
+    return true;
+  }
+  try {
+    return AiLibrary.areTheyFriendly(ai, room.getPlayerById(playerId), room.Info.gameMode);
+  } catch {
+    return false;
+  }
+}
+
+function sortHandThenValue(a: CardId, b: CardId, _room?: Room, ai?: Player): number {
+  const handA = ai && ai.getCardIds(PlayerCardsArea.HandArea).includes(a) ? 0 : 1;
+  const handB = ai && ai.getCardIds(PlayerCardsArea.HandArea).includes(b) ? 0 : 1;
+  if (handA !== handB) {
+    return handA - handB;
+  }
+  return AiLibrary.getCardValueofCard(a).value - AiLibrary.getCardValueofCard(b).value;
+}
+
+function canDropForAi(room: Room, ai: Player, cardId: CardId): boolean {
+  try {
+    return room.canDropCard(ai.Id, cardId);
+  } catch {
+    return false;
+  }
+}
+
+function findFirstValidTriggerCards(
+  room: Room,
+  ai: Player,
+  skill: TriggerSkill,
+  candidates: CardId[],
+  maxCount: number,
+): CardId[] | undefined {
+  const picked: CardId[] = [];
+  for (const cardId of candidates) {
+    if (picked.length >= maxCount) {
+      break;
+    }
+    const attempt = [...picked, cardId];
+    if (validateTriggerSkillCards(room, ai, skill, attempt)) {
+      picked.push(cardId);
+    }
+  }
+  return picked.length > 0 ? picked : undefined;
+}
+
+function buildYinBingUse(
+  room: Room,
+  ai: Player,
+  skill: TriggerSkill,
+  onEvent?: ServerEventFinder<GameEventIdentifiers>,
+): SkillParams | undefined {
+  if (onEvent && EventPacker.getIdentifier(onEvent) !== GameEventIdentifiers.PhaseStageChangeEvent) {
+    // Damage-triggered removal is handled automatically by the game flow.
+    return undefined;
+  }
+  const hand = ai.getCardIds(PlayerCardsArea.HandArea);
+  const candidates = sortCardsByValue(
+    hand.filter(cardId => {
+      try {
+        return !Sanguosha.getCardById(cardId).is(CardType.Basic) && isCardAvailableForSkill(room, ai, skill, cardId);
+      } catch {
+        return false;
+      }
+    }),
+    room,
+  );
+  if (candidates.length === 0) {
+    return undefined;
+  }
+  const maxCount = hand.length > ai.Hp ? 2 : 1;
+  const drained = findFirstValidTriggerCards(room, ai, skill, candidates, maxCount);
+  return drained ? { cardIds: drained, toIds: [] } : undefined;
+}
+
+function buildTuiFengUse(
+  room: Room,
+  ai: Player,
+  skill: TriggerSkill,
+  onEvent?: ServerEventFinder<GameEventIdentifiers>,
+): SkillParams | undefined {
+  if (!onEvent || EventPacker.getIdentifier(onEvent) !== GameEventIdentifiers.DamageEvent) {
+    return undefined;
+  }
+  const hand = ai.getCardIds(PlayerCardsArea.HandArea);
+  const candidates = sortCardsByValue(
+    hand.filter(cardId => isCardAvailableForSkill(room, ai, skill, cardId)),
+    room,
+  );
+  for (const cardId of candidates) {
+    if (isDefensiveCard(cardId) && ai.Hp <= 1 && hand.length <= 1) {
+      continue;
+    }
+    if (validateTriggerSkillCards(room, ai, skill, [cardId])) {
+      return { cardIds: [cardId], toIds: [] };
+    }
+  }
+  return undefined;
+}
+
+function buildBiaoZhaoUse(
+  room: Room,
+  ai: Player,
+  skill: TriggerSkill,
+  onEvent?: ServerEventFinder<GameEventIdentifiers>,
+): SkillParams | undefined {
+  if (onEvent && EventPacker.getIdentifier(onEvent) !== GameEventIdentifiers.PhaseStageChangeEvent) {
+    return undefined;
+  }
+  if (ai.Hp <= 1) {
+    return undefined;
+  }
+  const hand = ai.getCardIds(PlayerCardsArea.HandArea);
+  const candidates = sortCardsByValue(
+    hand.filter(cardId => isCardAvailableForSkill(room, ai, skill, cardId)),
+    room,
+  );
+  for (const cardId of candidates) {
+    if (ai.Hp <= 2 && hand.length <= 1 && isDefensiveCard(cardId)) {
+      continue;
+    }
+    if (validateTriggerSkillCards(room, ai, skill, [cardId])) {
+      return { cardIds: [cardId], toIds: [] };
+    }
+  }
+  return undefined;
+}
+
+function buildZhiWeiTargets(room: Room, ai: Player): Player[] {
+  return [...getFriends(room, ai)].reverse();
+}
+
+function buildLianZhenTargets(room: Room, ai: Player): Player[] {
+  const byCardGain = (a: Player, b: Player) => getHandCount(b) - getHandCount(a) || b.MaxHp - a.MaxHp || b.Hp - a.Hp;
+  return [...getFriends(room, ai)].sort(byCardGain).concat([...getEnemies(room, ai)].sort(byCardGain));
+}
+
+function buildWuQuUse(room: Room, ai: Player, skill: TriggerSkill): SkillParams | undefined {
+  const hand = ai.getCardIds(PlayerCardsArea.HandArea);
+  if (hand.length === 0) {
+    return undefined;
+  }
+  const maxPoint = hand.reduce<number>((max, cardId) => Math.max(max, getCardPoint(cardId)), 0);
+  if (maxPoint < 10) {
+    return undefined;
+  }
+  const targets = getEnemies(room, ai)
+    .filter(enemy => {
+      try {
+        return skill.isAvailableTarget(ai.Id, room, enemy.Id, [], [], undefined);
+      } catch {
+        return false;
+      }
+    })
+    .sort((a, b) => getHandCount(a) - getHandCount(b) || a.Hp - b.Hp);
+  if (targets.length === 0) {
+    return undefined;
+  }
+  const toIds = [targets[0].Id];
+  try {
+    if (!skill.targetFilter(room, ai, toIds, [], undefined) || !skill.cardFilter(room, ai, [], toIds, undefined)) {
+      return undefined;
+    }
+  } catch {
+    return undefined;
+  }
+  return { cardIds: [], toIds };
+}
+
+function buildPoJunUse(
+  room: Room,
+  ai: Player,
+  skill: TriggerSkill,
+  onEvent?: ServerEventFinder<GameEventIdentifiers>,
+): SkillParams | undefined {
+  if (!onEvent) {
+    return undefined;
+  }
+  const aim = onEvent as ServerEventFinder<GameEventIdentifiers.AimEvent>;
+  const casterId = aim.fromId;
+  if (!isEnemyOf(room, ai, casterId)) {
+    return undefined;
+  }
+  let caster: Player;
+  try {
+    caster = room.getPlayerById(casterId);
+  } catch {
+    return undefined;
+  }
+  const candidates = sortCardsByValue(
+    ai.getCardIds(PlayerCardsArea.HandArea).filter(cardId => {
+      try {
+        return canDropForAi(room, ai, cardId) && isCardAvailableForSkill(room, ai, skill, cardId);
+      } catch {
+        return false;
+      }
+    }),
+    room,
+  );
+  let best: { cardId: CardId; score: number } | undefined;
+  for (const cardId of candidates) {
+    if (isDefensiveCard(cardId) && ai.Hp <= 2) {
+      continue;
+    }
+    let card: ReturnType<typeof Sanguosha.getCardById>;
+    try {
+      card = Sanguosha.getCardById(cardId);
+    } catch {
+      continue;
+    }
+    const value = AiLibrary.getCardValueofCard(cardId).value;
+    let score = 0;
+    if (card.is(CardType.Equip)) {
+      score = 85 - value * 0.45 + (caster.Hp <= 2 ? 15 : 0);
+    } else if (card.is(CardType.Trick)) {
+      score = (getHandCount(caster) > 0 ? 70 : 15) - value * 0.45;
+    } else if (card.is(CardType.Basic)) {
+      score = 42 - value * 0.35 + (caster.Hp <= 1 ? 10 : 0);
+    }
+    if (score > 0 && (!best || score > best.score)) {
+      best = { cardId, score };
+    }
+  }
+  if (!best || !validateTriggerSkillCards(room, ai, skill, [best.cardId])) {
+    return undefined;
+  }
+  return { cardIds: [best.cardId], toIds: [] };
+}
+
+function triggerSkillRequiresParams(room: Room, ai: Player, skill: TriggerSkill): boolean {
+  const targetCount = getNumberOfTargets(skill);
+  if (targetCount && targetCount.min > 0) {
+    return true;
+  }
+  try {
+    return !skill.cardFilter(room, ai, [], [], undefined);
+  } catch {
+    return true;
+  }
+}
+
 function triggerSkillParamConfigs(): Record<string, TriggerSkillAiConfig> {
   return {
     fangzhu: { target: 'enemy', minTargets: 1, maxTargets: 1, ignoreCards: true },
@@ -870,6 +1132,84 @@ function triggerSkillParamConfigs(): Record<string, TriggerSkillAiConfig> {
       customBuild: (room, ai, skill) => buildEquipMovePairUse(room, ai, skill),
     },
     '##xunyi': { target: 'friend', maxTargets: 1, ignoreCards: true },
+    yinbing: {
+      target: 'self',
+      ignoreTargets: true,
+      ignoreCards: true,
+      customBuild: (room, ai, skill, onEvent) => buildYinBingUse(room, ai, skill, onEvent),
+    },
+    tuifeng: {
+      target: 'self',
+      ignoreTargets: true,
+      ignoreCards: true,
+      customBuild: (room, ai, skill, onEvent) => buildTuiFengUse(room, ai, skill, onEvent),
+    },
+    zongkui: {
+      target: (room, ai) => getEnemies(room, ai).sort((a, b) => a.Hp - b.Hp || getHandCount(b) - getHandCount(a)),
+      minTargets: 1,
+      maxTargets: 1,
+      ignoreCards: true,
+    },
+    biaozhao: {
+      target: 'self',
+      ignoreTargets: true,
+      ignoreCards: true,
+      customBuild: (room, ai, skill, onEvent) => buildBiaoZhaoUse(room, ai, skill, onEvent),
+    },
+    zhiwei: {
+      target: (room, ai) => buildZhiWeiTargets(room, ai),
+      minTargets: 1,
+      maxTargets: 1,
+      ignoreCards: true,
+    },
+    xili: {
+      target: 'self',
+      ignoreTargets: true,
+      minCardCount: 1,
+      maxCards: 1,
+      cardSort: sortHandThenValue,
+      cardFilter: (cardId, room, ai) => canDropForAi(room, ai, cardId),
+      invoke: (room, ai, skill, onEvent) => {
+        const content = onEvent as any;
+        const sourceId = content?.fromId;
+        const targetId = content?.toId;
+        if (!sourceId || !targetId || sourceId === ai.Id || targetId === ai.Id) {
+          return false;
+        }
+        return isFriendOf(room, ai, sourceId) && isEnemyOf(room, ai, targetId);
+      },
+    },
+    pve_classic_tianji: {
+      target: 'self',
+      ignoreTargets: true,
+      minCardCount: 1,
+      maxCards: 1,
+      cardSort: sortHandThenValue,
+      cardFilter: (cardId, room, ai) => canDropForAi(room, ai, cardId),
+      invoke: (room, ai, skill, onEvent) => {
+        const content = onEvent as any;
+        const targetId = content?.playerId || room.CurrentPlayer?.Id;
+        return isEnemyOf(room, ai, targetId);
+      },
+    },
+    pve_classic_lianzhen: {
+      target: (room, ai) => buildLianZhenTargets(room, ai),
+      minTargets: 1,
+      maxTargets: 1,
+      ignoreCards: true,
+    },
+    '####pve_classic_guyong': {
+      target: 'self',
+      ignoreTargets: true,
+      ignoreCards: true,
+      customBuild: (room, ai, skill) => buildWuQuUse(room, ai, skill),
+    },
+    '#####pve_classic_guyong': {
+      target: 'self',
+      ignoreTargets: true,
+      ignoreCards: true,
+      customBuild: (room, ai, skill, onEvent) => buildPoJunUse(room, ai, skill, onEvent),
+    },
   };
 }
 
@@ -1040,6 +1380,44 @@ const triggerSkillInvokeConfigs: Record<string, TriggerSkillAiConfig> = {
       }
     },
   },
+  qianxun: {
+    invoke: (room, ai, skill, onEvent) => isEnemyOf(room, ai, (onEvent as any)?.fromId),
+  },
+  faen: {
+    invoke: (room, ai, skill, onEvent) => {
+      const targetId = (onEvent as any)?.toId;
+      return !targetId || isFriendOf(room, ai, targetId);
+    },
+  },
+  kangkai: {
+    invoke: (room, ai, skill, onEvent) => {
+      const targetId = (onEvent as any)?.toId;
+      return !targetId || isFriendOf(room, ai, targetId);
+    },
+  },
+  xibing: {
+    invoke: (room, ai, skill, onEvent) => isEnemyOf(room, ai, (onEvent as any)?.fromId),
+  },
+  jilei: {
+    invoke: (room, ai, skill, onEvent) => isEnemyOf(room, ai, (onEvent as any)?.fromId),
+  },
+  jinqu: {
+    invoke: (room, ai) => {
+      const qizhiTimes = ai.hasUsedSkillTimes('qizhi');
+      return qizhiTimes > 0 && qizhiTimes >= getHandCount(ai);
+    },
+  },
+  qingzhong: {
+    invoke: (room, ai) => {
+      const otherHandCounts = room.AlivePlayers.filter(player => player.Id !== ai.Id).map(player =>
+        getHandCount(player),
+      );
+      if (otherHandCounts.length === 0) {
+        return false;
+      }
+      return getHandCount(ai) + 2 <= Math.min(...otherHandCounts);
+    },
+  },
   '#wanwei': {
     invoke: (room, ai, skill, onEvent) => {
       const dyingId = getDyingPlayerId(onEvent);
@@ -1125,6 +1503,12 @@ export function buildGenericTriggerSkillResponse(
       cardIds: params.cardIds.length > 0 ? params.cardIds : undefined,
       toIds: params.toIds.length > 0 ? params.toIds : undefined,
     };
+  }
+
+  if (!paramConfig && !invokeConfig && triggerSkillRequiresParams(room, ai, skill)) {
+    // Never emit an invoke event without required cards/targets when no
+    // parameter strategy is registered for the skill.
+    return undefined;
   }
 
   return {

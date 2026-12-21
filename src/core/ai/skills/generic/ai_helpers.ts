@@ -85,6 +85,11 @@ export function getCardPoint(cardId: CardId): number {
   return safeCall(() => Sanguosha.getCardById(cardId).CardNumber, 0);
 }
 
+export function isDefensiveCard(cardId: CardId): boolean {
+  const generalName = safeCall(() => Sanguosha.getCardById(cardId).GeneralName, '');
+  return ['peach', 'jink', 'alcohol', 'wuxiekeji'].includes(generalName);
+}
+
 export function getCardColor(cardId: CardId): CardColor {
   return safeCall(() => Sanguosha.getCardById(cardId).Color, CardColor.None);
 }

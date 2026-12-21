@@ -14,6 +14,7 @@ import { AiLibrary } from './ai_lib';
 import { ActiveSkillTriggerClass } from './skills/base/active_skill_trigger';
 import { TriggerSkillTriggerClass } from './skills/base/trigger_skill_trigger';
 import { ViewAsSkillTriggerClass } from './skills/base/view_as_skill_trigger';
+import { handleAskForChoosingOptionsFallback } from './skills/generic/choice_handlers';
 
 export class SmartAI extends PlayerAI {
   public static get Instance() {
@@ -591,6 +592,10 @@ export class SmartAI extends PlayerAI {
     }
 
     const { toId, options } = content;
+    const genericResponse = handleAskForChoosingOptionsFallback(content as any, room);
+    if (genericResponse) {
+      return genericResponse as any;
+    }
     const chooseOptions: ClientEventFinder<T> = {
       selectedOption: options[0],
       fromId: toId,

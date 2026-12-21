@@ -102,12 +102,17 @@ function buildRendeUse(room: Room, ai: Player, skill: ActiveSkill): SkillUsePara
   if (handCards.length === 0) {
     return undefined;
   }
+  const canTriggerVirtualBasic = handCards.length >= 2 && (ai.isInjured() || getEnemies(room, ai).length > 0);
+  const hasExcessCards = handCards.length > ai.getMaxCardHold(room);
+  if (!canTriggerVirtualBasic && !hasExcessCards) {
+    return undefined;
+  }
   const target = pickFirstValidTarget(room, ai, skill, [], getFriends(room, ai));
   if (!target) {
     return undefined;
   }
   const candidates = sortCardsByValue(handCards, room);
-  const count = Math.min(handCards.length >= 2 ? 2 : 1, candidates.length);
+  const count = Math.min(canTriggerVirtualBasic ? 2 : 1, candidates.length);
   const cards = candidates.slice(0, count);
   try {
     if (!skill.cardFilter(room, ai, cards, [target.Id]) || !skill.targetFilter(room, ai, [target.Id], cards)) {
@@ -1134,6 +1139,38 @@ function getSwitchTargetCandidates(room: Room, ai: Player, skill: ActiveSkill): 
   return isYang ? getFriends(room, ai) : getEnemies(room, ai);
 }
 
+function getEnemyJinkCount(enemy: Player): number {
+  return enemy.getCardIds(PlayerCardsArea.HandArea).filter(cardId => {
+    try {
+      return Sanguosha.getCardById(cardId).GeneralName === 'jink';
+    } catch {
+      return false;
+    }
+  }).length;
+}
+
+function buildCuiJianTargets(room: Room, ai: Player, allowNonJink: boolean): Player[] {
+  const enemiesWithHand = getEnemies(room, ai).filter(enemy => getHandCount(enemy) > 0);
+  const withJink = enemiesWithHand
+    .filter(enemy => getEnemyJinkCount(enemy) > 0)
+    .sort(
+      (a, b) =>
+        getEnemyJinkCount(b) - getEnemyJinkCount(a) ||
+        b.getCardIds(PlayerCardsArea.EquipArea).length - a.getCardIds(PlayerCardsArea.EquipArea).length,
+    );
+  if (!allowNonJink) {
+    return withJink;
+  }
+  const withoutJink = enemiesWithHand
+    .filter(enemy => getEnemyJinkCount(enemy) === 0)
+    .sort((a, b) => getHandCount(b) - getHandCount(a));
+  return [...withJink, ...withoutJink];
+}
+
+function getHandCount(player: Player): number {
+  return player.getCardIds(PlayerCardsArea.HandArea).length;
+}
+
 const activeSkillAiConfigs: Record<string, ActiveSkillAiConfig> = {
   // Support / friendly target skills
   boming: { target: 'friend' },
@@ -1325,12 +1362,32 @@ const activeSkillAiConfigs: Record<string, ActiveSkillAiConfig> = {
   huaiyi: { target: 'self', ignoreCards: true },
   wurong: { target: 'enemy', maxTargets: 1, maxCards: 1 },
   yanyu: { target: 'self', maxCards: 1 },
-  yanzhu: { target: 'enemy', maxTargets: 1 },
+  yanzhu: { target: 'low-hp-enemy', maxTargets: 1 },
+  yanzhu_ex: { target: 'low-hp-enemy', maxTargets: 1 },
   duliang: { target: 'enemy', maxTargets: 1, ignoreCards: true },
   jishe: { target: 'self', customUse: buildJisheUse },
   jiyu: { target: 'enemy', maxTargets: 1, ignoreCards: true },
   wengua: { target: 'self', maxCards: 1 },
-  cuijian: { target: 'enemy', maxTargets: 1, ignoreCards: true },
+  cuijian: {
+    target: (room, ai) => buildCuiJianTargets(room, ai, false),
+    maxTargets: 1,
+    ignoreCards: true,
+  },
+  cuijian_I: {
+    target: (room, ai) => buildCuiJianTargets(room, ai, true),
+    maxTargets: 1,
+    ignoreCards: true,
+  },
+  cuijian_II: {
+    target: (room, ai) => buildCuiJianTargets(room, ai, false),
+    maxTargets: 1,
+    ignoreCards: true,
+  },
+  cuijian_EX: {
+    target: (room, ai) => buildCuiJianTargets(room, ai, true),
+    maxTargets: 1,
+    ignoreCards: true,
+  },
   duanfa: { target: 'self', maxCards: 3 },
   god_huishi: { target: 'self', ignoreCards: true },
   god_huishi_sec: { target: 'friend-or-self', maxTargets: 1 },

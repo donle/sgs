@@ -1,4 +1,5 @@
 import { AiLibrary } from 'core/ai/ai_lib';
+import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardColor, CardId } from 'core/cards/libs/card_props';
 import type { ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -12,6 +13,7 @@ function normalizeSkillName(skillName: string): string {
   let normalized = String(skillName || '').replace(/^[#~]+/, '');
   normalized = normalized.replace(/^s_/, '');
   normalized = normalized.replace(/_(debuff|buff|remover|recorder|handler|resume|clear|sishi|effect)$/, '');
+  normalized = normalized.replace(/_(I|II|III|IV|EX)$/i, '');
   return normalized;
 }
 
@@ -315,8 +317,16 @@ export function handleAskForChoosingOptionsEvent(
     return select(options[0]);
   }
   if (hasTriggeredSkill(content, 'xuanhuo')) {
-    const optionOne = optionIncludes(options, 'option-one');
-    return select(optionOne || options[0]);
+    const attack = optionIncludes(options, 'xuanhuo:attack');
+    if (attack) {
+      return select(attack);
+    }
+    const slash = options.find(option => ['slash', 'fire_slash', 'thunder_slash'].includes(String(option)));
+    if (slash) {
+      return select(slash);
+    }
+    const give = optionIncludes(options, 'xuanhuo:give');
+    return select(give || options[0]);
   }
   if (hasTriggeredSkill(content, 'pindi')) {
     const discard = optionIncludes(options, 'discard');
@@ -334,7 +344,7 @@ export function handleAskForChoosingOptionsEvent(
     return select(options[0]);
   }
   if (hasTriggeredSkill(content, 'qizhengxiangsheng')) {
-    return select(options[Math.floor(Math.random() * options.length)]);
+    return select(options.find(option => String(option) === 'qibing') || options[0]);
   }
   if (hasTriggeredSkill(content, 'yanzhu')) {
     return select(options[0]);
@@ -386,6 +396,32 @@ export function handleAskForChoosingOptionsEvent(
   if (hasTriggeredSkill(content, 'zhanyuan')) {
     return select(optionIncludes(options, 'yes') || options[0]);
   }
+  if (hasTriggeredSkill(content, 'moukui')) {
+    const discard = options.find(option => String(option).includes('discard'));
+    const draw = options.find(option => String(option).includes('draw'));
+    if (discard && ai && ai.getPlayerCards().length >= 2) {
+      return select(discard);
+    }
+    return select(draw || options[0]);
+  }
+  if (hasTriggeredSkill(content, 'sheyan')) {
+    const text = JSON.stringify(content.conversation || '');
+    if (/taoyuanjieyi|wugufengdeng/i.test(text)) {
+      return { fromId, selectedOption: undefined } as any;
+    }
+    const reduce = optionIncludes(options, 'reduce');
+    if (reduce) {
+      return select(reduce);
+    }
+    return select(optionIncludes(options, 'add') || options[0]);
+  }
+  if (hasTriggeredSkill(content, 'guzheng')) {
+    return select(optionIncludes(options, 'yes') || options[0]);
+  }
+  if (hasTriggeredSkill(content, 'jilei')) {
+    const basic = optionIncludes(options, 'basic');
+    return select(basic || options[0]);
+  }
   return undefined;
 }
 
@@ -413,6 +449,78 @@ export function handleAskForChoosingPlayerEvent(
   const friends = AiLibrary.sortFriendsFromWeakToStrong(room, chooser);
   const enemies = AiLibrary.sortEnemiesByRole(room, chooser);
   const friendlyOrder = [chooser, ...friends];
+  const handCount = (player: Player) => player.getCardIds(PlayerCardsArea.HandArea).length;
+
+  if (hasTriggeredSkill(content, 'biaozhao')) {
+    const maxHand = Math.min(5, Math.max(...room.AlivePlayers.map(handCount)));
+    const ordered = [chooser, ...friends]
+      .filter(player => content.players.includes(player.Id))
+      .sort((a, b) => {
+        const score = (player: Player) =>
+          (player.Hp < player.MaxHp ? 10 : 0) +
+          (player.MaxHp - player.Hp) * 2 +
+          (maxHand - Math.min(maxHand, handCount(player)));
+        return score(b) - score(a);
+      });
+    const chosen = pickPlayers(room, chooser, content.players, ordered, required.min, required.max);
+    if (chosen.length > 0) {
+      return result(chosen);
+    }
+  }
+  if (hasTriggeredSkill(content, 'zhiwei')) {
+    const ordered = [...friends].sort((a, b) => handCount(b) - handCount(a) || b.MaxHp - a.MaxHp || b.Hp - a.Hp);
+    const chosen = pickPlayers(room, chooser, content.players, ordered, required.min, required.max);
+    if (chosen.length > 0) {
+      return result(chosen);
+    }
+  }
+  if (hasTriggeredSkill(content, 'zongkui')) {
+    const ordered = [
+      ...enemies.filter(enemy => content.players.includes(enemy.Id)),
+      ...friends.filter(friend => content.players.includes(friend.Id)),
+      ...players.filter(player => !enemies.includes(player) && !friends.includes(player)),
+    ];
+    const chosen = pickPlayers(room, chooser, content.players, ordered, required.min, required.max);
+    if (chosen.length > 0) {
+      return result(chosen);
+    }
+  }
+  if (hasTriggeredSkill(content, 'pve_classic_lianzhen') || hasTriggeredSkill(content, 'lianzhen')) {
+    const ordered = [
+      ...friends.sort((a, b) => handCount(b) - handCount(a) || b.MaxHp - a.MaxHp),
+      ...enemies.sort((a, b) => handCount(b) - handCount(a)),
+    ];
+    const chosen = pickPlayers(room, chooser, content.players, ordered, required.min, required.max);
+    if (chosen.length > 0) {
+      return result(chosen);
+    }
+  }
+  if (hasTriggeredSkill(content, 'qingzhong')) {
+    const text = JSON.stringify(content.conversation || '');
+    if (/do you want/i.test(text)) {
+      return result([]);
+    }
+    const ordered = [chooser, ...friends, ...enemies];
+    const chosen = pickPlayers(room, chooser, content.players, ordered, required.min, required.max);
+    if (chosen.length > 0) {
+      return result(chosen);
+    }
+  }
+  if (hasTriggeredSkill(content, 'qiaoshuo')) {
+    const text = JSON.stringify(content.conversation || '');
+    const ordered = /reduce|remove|减少/i.test(text) ? friendlyOrder : [...enemies];
+    const chosen = pickPlayers(room, chooser, content.players, ordered, required.min, required.max);
+    if (chosen.length > 0) {
+      return result(chosen);
+    }
+  }
+  if (hasTriggeredSkill(content, 'sheyan')) {
+    const ordered = [chooser, ...friends, ...enemies];
+    const chosen = pickPlayers(room, chooser, content.players, ordered, required.min, required.max);
+    if (chosen.length > 0) {
+      return result(chosen);
+    }
+  }
   const supportSkills = [
     'jijie',
     'jianyan',
@@ -723,6 +831,41 @@ export function handleAskForPinDianCardEvent(
   } as ClientEventFinder<GameEventIdentifiers.AskForPinDianCardEvent>;
 }
 
+export function handleAskForContinuouslyChoosingCardEvent(
+  content: ServerEventFinder<GameEventIdentifiers.AskForContinuouslyChoosingCardEvent>,
+  room: Room,
+): ClientEventFinder<GameEventIdentifiers.AskForContinuouslyChoosingCardEvent> | undefined {
+  const selectedIds = new Set((content.selected || []).map(node => node.card));
+  const available = (content.cardIds || []).filter(cardId => !selectedIds.has(cardId));
+  if (available.length === 0) {
+    return undefined;
+  }
+  const sorted = sortCardsByValue(available, room);
+  const selectedCard = hasTriggeredSkill(content, 'guzheng') ? sorted[0] : sorted[sorted.length - 1];
+  return {
+    fromId: content.toId,
+    selectedCard,
+  } as ClientEventFinder<GameEventIdentifiers.AskForContinuouslyChoosingCardEvent>;
+}
+
+function getCardsFromAreas(player: Player, areas: PlayerCardsArea[]): CardId[] {
+  const cards: CardId[] = [];
+  for (const area of areas || []) {
+    if (area === PlayerCardsArea.OutsideArea) {
+      for (const outsideCards of Object.values(player.getOutsideAreaCards())) {
+        cards.push(...(outsideCards as CardId[]));
+      }
+    } else {
+      try {
+        cards.push(...player.getCardIds(area));
+      } catch {
+        // ignore unavailable areas
+      }
+    }
+  }
+  return Array.from(new Set(cards));
+}
+
 export function handleAskForCardEvent(
   content: ServerEventFinder<GameEventIdentifiers.AskForCardEvent>,
   room: Room,
@@ -732,6 +875,75 @@ export function handleAskForCardEvent(
     return undefined;
   }
   const skills: string[] = triggeredSkills(content as any);
+  if (skills.includes('cuijian')) {
+    const areas: PlayerCardsArea[] = (content as any).fromArea || [PlayerCardsArea.HandArea, PlayerCardsArea.EquipArea];
+    const matcher = (content as any).cardMatcher ? new CardMatcher((content as any).cardMatcher) : undefined;
+    const candidates = getCardsFromAreas(ai, areas).filter(card => {
+      if (!matcher) {
+        return true;
+      }
+      try {
+        return matcher.match(Sanguosha.getCardById(card));
+      } catch {
+        return false;
+      }
+    });
+    const amount = content.cardAmount || 1;
+    const selected = chooseCheapestCards(room, candidates, amount);
+    return {
+      fromId: content.toId,
+      selectedCards: selected,
+    } as ClientEventFinder<GameEventIdentifiers.AskForCardEvent>;
+  }
+  if (skills.includes('sidi')) {
+    const areas: PlayerCardsArea[] = (content as any).fromArea || [];
+    if (areas.includes(PlayerCardsArea.OutsideArea)) {
+      const target = room.CurrentPhasePlayer || room.CurrentPlayer;
+      if (target && target.Id !== ai.Id && AiLibrary.areTheyFriendly(ai, target, room.Info.gameMode)) {
+        return {
+          fromId: content.toId,
+          selectedCards: [],
+        } as ClientEventFinder<GameEventIdentifiers.AskForCardEvent>;
+      }
+      const outsideCards = getCardsFromAreas(ai, [PlayerCardsArea.OutsideArea]);
+      if (outsideCards.length > 0 && target) {
+        const targetHand = target.getCardIds(PlayerCardsArea.HandArea);
+        const redCount = targetHand.filter(card => getCardColor(card) === CardColor.Red).length;
+        const blackCount = targetHand.length - redCount;
+        const preferredColor = redCount >= blackCount ? CardColor.Red : CardColor.Black;
+        const matched = outsideCards.find(card => {
+          try {
+            return Sanguosha.getCardById(card).Color === preferredColor;
+          } catch {
+            return false;
+          }
+        });
+        const selected = matched !== undefined ? matched : chooseCheapestCards(room, outsideCards, 1)[0];
+        return {
+          fromId: content.toId,
+          selectedCards: selected !== undefined ? [selected] : [],
+        } as ClientEventFinder<GameEventIdentifiers.AskForCardEvent>;
+      }
+      return {
+        fromId: content.toId,
+        selectedCards: [],
+      } as ClientEventFinder<GameEventIdentifiers.AskForCardEvent>;
+    }
+    const matcher = (content as any).cardMatcher ? new CardMatcher((content as any).cardMatcher) : undefined;
+    const handCards = ai.getCardIds(PlayerCardsArea.HandArea).filter(cardId => {
+      try {
+        const card = Sanguosha.getCardById(cardId);
+        return !card.is(CardType.Basic) && (!matcher || matcher.match(card));
+      } catch {
+        return false;
+      }
+    });
+    const selected = chooseCheapestCards(room, handCards, content.cardAmount || 1);
+    return {
+      fromId: content.toId,
+      selectedCards: selected,
+    } as ClientEventFinder<GameEventIdentifiers.AskForCardEvent>;
+  }
   if (skills.includes('jilve')) {
     const handCards = ai.getCardIds(PlayerCardsArea.HandArea);
     const equips = ai.getCardIds(PlayerCardsArea.EquipArea);
@@ -820,6 +1032,28 @@ export function handleAskForCardEvent(
       fromId: content.toId,
       selectedCards: selected,
     } as ClientEventFinder<GameEventIdentifiers.AskForCardEvent>;
+  }
+  const areas: PlayerCardsArea[] | undefined = (content as any).fromArea;
+  if (areas && areas.length > 0) {
+    const amount = content.cardAmount || (content.cardAmountRange ? content.cardAmountRange[0] : 1) || 1;
+    const matcher = (content as any).cardMatcher ? new CardMatcher((content as any).cardMatcher) : undefined;
+    const candidates = getCardsFromAreas(ai, areas).filter(card => {
+      if (!matcher) {
+        return true;
+      }
+      try {
+        return matcher.match(Sanguosha.getCardById(card));
+      } catch {
+        return false;
+      }
+    });
+    const selected = chooseCheapestCards(room, candidates, amount);
+    if (selected.length > 0) {
+      return {
+        fromId: content.toId,
+        selectedCards: selected,
+      } as ClientEventFinder<GameEventIdentifiers.AskForCardEvent>;
+    }
   }
   return undefined;
 }
@@ -980,6 +1214,49 @@ export function handleAskForCardResponseEvent(
     hasTriggeredSkill(content, 'jijiu')
   ) {
     return undefined;
+  }
+  return undefined;
+}
+
+export function handleAskForChoosingOptionsFallback(
+  content: ServerEventFinder<GameEventIdentifiers.AskForChoosingOptionsEvent>,
+  room: Room,
+): ClientEventFinder<GameEventIdentifiers.AskForChoosingOptionsEvent> | undefined {
+  const options = content.options || [];
+  if (options.some(option => String(option).startsWith('jigong:draw'))) {
+    const ai = getPlayerByContentToId(content, room);
+    if (!ai) {
+      return undefined;
+    }
+    const playableCards = (() => {
+      try {
+        return AiLibrary.findAvailableCardsToUse(room, ai);
+      } catch {
+        return [] as CardId[];
+      }
+    })();
+    const damagingCards = playableCards.filter(cardId => {
+      try {
+        return ['slash', 'fire_slash', 'thunder_slash', 'duel', 'fire_attack', 'nanmanruqing', 'wanjianqifa'].includes(
+          Sanguosha.getCardById(cardId).GeneralName,
+        );
+      } catch {
+        return false;
+      }
+    });
+    if (damagingCards.length === 0) {
+      return {
+        fromId: content.toId,
+        selectedOption: undefined,
+      } as any;
+    }
+    const desiredDraw = ai.isInjured() ? 1 : Math.min(3, Math.max(1, damagingCards.length));
+    const option =
+      options.find(o => String(o) === `jigong:draw${desiredDraw}`) || options[options.length - 1] || options[0];
+    return {
+      fromId: content.toId,
+      selectedOption: option,
+    };
   }
   return undefined;
 }
