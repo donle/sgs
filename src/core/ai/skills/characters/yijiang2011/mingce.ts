@@ -3,6 +3,8 @@ import {
   activeSkillUseFromParams,
   getEnemies,
   getFriends,
+  getHandCards,
+  handCount,
   sortCardsAsc,
 } from 'core/ai/skills/characters/common/character_helpers';
 import type { Player } from 'core/player/player';
@@ -13,7 +15,7 @@ export class MingCeSkillTrigger extends CharacterActiveSkillTrigger {
   protected decide(room: Room, ai: Player, skill: ActiveSkill) {
     const cards = sortCardsAsc(
       room,
-      ai.getPlayerCards().filter(cardId => {
+      getHandCards(ai).filter(cardId => {
         try {
           return skill.isAvailableCard(ai.Id, room, cardId, [], []);
         } catch {
@@ -21,8 +23,11 @@ export class MingCeSkillTrigger extends CharacterActiveSkillTrigger {
         }
       }),
     );
-    const friends = getFriends(room, ai);
-    const enemies = getEnemies(room, ai);
+    if (cards.length === 0) {
+      return undefined;
+    }
+    const friends = getFriends(room, ai).sort((a, b) => handCount(a) - handCount(b));
+    const enemies = getEnemies(room, ai).sort((a, b) => a.Hp - b.Hp || handCount(a) - handCount(b));
     for (const cardId of cards) {
       for (const first of friends) {
         for (const second of enemies) {
@@ -43,6 +48,10 @@ export class MingCeSkillTrigger extends CharacterActiveSkillTrigger {
             // try next pair
           }
         }
+      }
+    }
+    for (const cardId of cards) {
+      for (const first of friends) {
         try {
           if (
             skill.isAvailableTarget(ai.Id, room, first.Id, [cardId], []) &&

@@ -19,9 +19,9 @@ export class QiaoBianSkillTrigger extends CharacterTriggerSkillTrigger {
     let shouldInvoke = false;
     if (event.to === PlayerPhase.DropCardStage) {
       try {
-        shouldInvoke = handCount(ai) > ai.getMaxCardHold(room);
+        shouldInvoke = handCount(ai) > ai.getMaxCardHold(room) + 1;
       } catch {
-        shouldInvoke = handCount(ai) > ai.Hp;
+        shouldInvoke = handCount(ai) > ai.Hp + 1;
       }
     } else if (event.to === PlayerPhase.JudgeStage) {
       shouldInvoke = judgeCount(ai) > 0;

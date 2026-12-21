@@ -17,7 +17,7 @@ export class QiaoShuoSkillTrigger extends CharacterActiveSkillTrigger {
     for (const cardId of handCards) {
       maxPoint = Math.max(maxPoint, getCardPointValue(cardId));
     }
-    if (maxPoint < 8) {
+    if (maxPoint < 10) {
       return undefined;
     }
     const enemies = getEnemies(room, ai)

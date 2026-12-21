@@ -198,6 +198,24 @@ export function isWounded(player: Player): boolean {
   return player.Hp < player.MaxHp;
 }
 
+export function getMaxCardHoldSafe(room: Room, player: Player): number {
+  try {
+    return player.getMaxCardHold(room);
+  } catch {
+    return player.Hp;
+  }
+}
+
+export function getDropableCards(room: Room, player: Player, cards: CardId[] = player.getPlayerCards()): CardId[] {
+  return cards.filter(cardId => {
+    try {
+      return room.canDropCard(player.Id, cardId);
+    } catch {
+      return false;
+    }
+  });
+}
+
 export function hasCardInJudgeArea(player: Player, generalName: string): boolean {
   return player.getCardIds(PlayerCardsArea.JudgeArea).some(cardId => getCardName(cardId) === generalName);
 }

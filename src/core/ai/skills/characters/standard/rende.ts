@@ -1,9 +1,12 @@
 import {
   CharacterActiveSkillTrigger,
   activeSkillUseFromParams,
+  getEnemies,
   getFriends,
   getHandCards,
+  getMaxCardHoldSafe,
   handCount,
+  isWounded,
   sortCardsAsc,
 } from 'core/ai/skills/characters/common/character_helpers';
 import type { Player } from 'core/player/player';
@@ -14,6 +17,11 @@ export class RendeSkillTrigger extends CharacterActiveSkillTrigger {
   protected decide(room: Room, ai: Player, skill: ActiveSkill) {
     const handCards = getHandCards(ai);
     if (handCards.length === 0) {
+      return undefined;
+    }
+    const canTriggerVirtualBasic = handCards.length >= 2 && (isWounded(ai) || getEnemies(room, ai).length > 0);
+    const hasExcessCards = handCards.length > getMaxCardHoldSafe(room, ai);
+    if (!canTriggerVirtualBasic && !hasExcessCards) {
       return undefined;
     }
     const targets = getFriends(room, ai)
@@ -29,7 +37,9 @@ export class RendeSkillTrigger extends CharacterActiveSkillTrigger {
       return undefined;
     }
     const target = targets[0];
-    const cards = sortCardsAsc(room, handCards).slice(0, Math.min(2, handCards.length));
+    const candidates = sortCardsAsc(room, handCards);
+    const count = Math.min(canTriggerVirtualBasic ? 2 : 1, candidates.length);
+    const cards = candidates.slice(0, count);
     try {
       if (!skill.cardFilter(room, ai, cards, [target.Id]) || !skill.targetFilter(room, ai, [target.Id], cards)) {
         return undefined;

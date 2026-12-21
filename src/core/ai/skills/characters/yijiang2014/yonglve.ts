@@ -13,15 +13,20 @@ export class YongLveSkillTrigger extends CharacterTriggerSkillTrigger {
     if (!event?.playerId) {
       return undefined;
     }
-    const target = room.getPlayerById(event.playerId);
-    if (isFriendly(room, ai, target)) {
-      return triggerInvoke(ai, skill);
+    let target: Player;
+    try {
+      target = room.getPlayerById(event.playerId);
+    } catch {
+      return undefined;
     }
     let withinAttack = false;
     try {
       withinAttack = room.withinAttackDistance(ai, target);
     } catch {
       withinAttack = false;
+    }
+    if (isFriendly(room, ai, target)) {
+      return withinAttack ? triggerInvoke(ai, skill) : undefined;
     }
     return withinAttack ? undefined : triggerInvoke(ai, skill);
   }

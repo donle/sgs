@@ -3,7 +3,6 @@ import {
   activeSkillUseFromParams,
   getEnemies,
   getFriends,
-  getOthers,
   handCount,
   sortCardsAsc,
 } from 'core/ai/skills/characters/common/character_helpers';
@@ -22,29 +21,24 @@ export class DiMengSkillTrigger extends CharacterActiveSkillTrigger {
     }
     const friends = getFriends(room, ai).sort((a, b) => handCount(a) - handCount(b));
     const enemies = getEnemies(room, ai).sort((a, b) => handCount(b) - handCount(a));
-    const others = getOthers(room, ai);
-    const unique = (players: Player[]) =>
-      players.filter((player, index, array) => array.findIndex(p => p.Id === player.Id) === index);
-    const firstCandidates = unique([...friends, ...enemies, ...others]);
-    const secondCandidates = unique([...enemies, ...friends, ...others]);
-    for (const first of firstCandidates) {
-      for (const second of secondCandidates) {
-        if (first.Id === second.Id) {
+    for (const friend of friends) {
+      for (const enemy of enemies) {
+        if (handCount(enemy) <= handCount(friend)) {
           continue;
         }
-        const diff = Math.abs(handCount(first) - handCount(second));
-        if (diff <= 0 || diff > dropable.length) {
+        const diff = handCount(enemy) - handCount(friend);
+        if (diff > dropable.length) {
           continue;
         }
         const cards = dropable.slice(0, diff);
         try {
           if (
-            skill.isAvailableTarget(ai.Id, room, first.Id, [], []) &&
-            skill.isAvailableTarget(ai.Id, room, second.Id, cards, [first.Id]) &&
-            skill.cardFilter(room, ai, cards, [first.Id, second.Id]) &&
-            skill.targetFilter(room, ai, [first.Id, second.Id], cards)
+            skill.isAvailableTarget(ai.Id, room, friend.Id, [], []) &&
+            skill.isAvailableTarget(ai.Id, room, enemy.Id, cards, [friend.Id]) &&
+            skill.cardFilter(room, ai, cards, [friend.Id, enemy.Id]) &&
+            skill.targetFilter(room, ai, [friend.Id, enemy.Id], cards)
           ) {
-            return activeSkillUseFromParams(ai, skill, { cardIds: cards, toIds: [first.Id, second.Id] });
+            return activeSkillUseFromParams(ai, skill, { cardIds: cards, toIds: [friend.Id, enemy.Id] });
           }
         } catch {
           // try next pair
