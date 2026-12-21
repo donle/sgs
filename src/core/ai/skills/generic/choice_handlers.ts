@@ -1223,6 +1223,35 @@ export function handleAskForChoosingOptionsFallback(
   room: Room,
 ): ClientEventFinder<GameEventIdentifiers.AskForChoosingOptionsEvent> | undefined {
   const options = content.options || [];
+  if (options.some(option => String(option).startsWith('qieting:'))) {
+    const ai = getPlayerByContentToId(content, room);
+    if (!ai) {
+      return undefined;
+    }
+    const source = room.CurrentPhasePlayer || room.CurrentPlayer;
+    let sourceIsFriendly = true;
+    if (source && source.Id !== ai.Id) {
+      try {
+        sourceIsFriendly = AiLibrary.areTheyFriendly(ai, source, room.Info.gameMode);
+      } catch {
+        sourceIsFriendly = true;
+      }
+    }
+    const preferredOptions = sourceIsFriendly ? ['qieting:draw'] : ['qieting:prey', 'qieting:move', 'qieting:draw'];
+    for (const preferred of preferredOptions) {
+      const option = options.find(o => String(o) === preferred);
+      if (option) {
+        return {
+          fromId: content.toId,
+          selectedOption: option,
+        };
+      }
+    }
+    return {
+      fromId: content.toId,
+      selectedOption: options[0],
+    };
+  }
   if (options.some(option => String(option).startsWith('jigong:draw'))) {
     const ai = getPlayerByContentToId(content, room);
     if (!ai) {
@@ -1257,6 +1286,25 @@ export function handleAskForChoosingOptionsFallback(
       fromId: content.toId,
       selectedOption: option,
     };
+  }
+  return undefined;
+}
+
+export function handleAskForChoosingCardFallback(
+  content: ServerEventFinder<GameEventIdentifiers.AskForChoosingCardEvent>,
+  room: Room,
+): ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent> | undefined {
+  const cardIds = (content as any).cardIds;
+  if (!(cardIds instanceof Array) || cardIds.length === 0) {
+    return undefined;
+  }
+  const title = String((content as any).customTitle || (content as any).conversation || '');
+  if (title.includes('qieting')) {
+    const sorted = sortCardsByValue([...cardIds], room).reverse();
+    return {
+      fromId: content.toId,
+      selectedCards: [sorted[0]],
+    } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent>;
   }
   return undefined;
 }

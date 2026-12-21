@@ -14,7 +14,10 @@ import { AiLibrary } from './ai_lib';
 import { ActiveSkillTriggerClass } from './skills/base/active_skill_trigger';
 import { TriggerSkillTriggerClass } from './skills/base/trigger_skill_trigger';
 import { ViewAsSkillTriggerClass } from './skills/base/view_as_skill_trigger';
-import { handleAskForChoosingOptionsFallback } from './skills/generic/choice_handlers';
+import {
+  handleAskForChoosingCardFallback,
+  handleAskForChoosingOptionsFallback,
+} from './skills/generic/choice_handlers';
 
 export class SmartAI extends PlayerAI {
   public static get Instance() {
@@ -521,6 +524,10 @@ export class SmartAI extends PlayerAI {
     }
 
     const { cardIds, cardMatcher, toId, amount, customCardFields } = content;
+    const genericFallback = handleAskForChoosingCardFallback(content as any, room);
+    if (genericFallback) {
+      return genericFallback as any;
+    }
 
     let selectedCardIndex: number[] | undefined;
     let selectedCards: CardId[] | undefined;
