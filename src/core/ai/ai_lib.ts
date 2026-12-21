@@ -418,7 +418,7 @@ export abstract class AiLibrary {
         availableCards.push(...player.getCardIds(area, skill.GeneralName));
       }
 
-      const avaiableViewAs = ViewAsSkillTriggerClass.createViewAsPossibilties(
+      const viewAsPossibilities = ViewAsSkillTriggerClass.createViewAsPossibilities(
         room,
         player,
         availableCards,
@@ -426,12 +426,16 @@ export abstract class AiLibrary {
         cardMatcher,
         [],
       );
-      if (avaiableViewAs) {
+      for (const avaiableViewAs of viewAsPossibilities) {
         const canViewAs = skill.canViewAs(room, player, avaiableViewAs, cardMatcher);
         for (const viewAs of canViewAs) {
-          const viewAsCardId = skill.viewAs(avaiableViewAs, player, viewAs).Id;
-          if (player.canUseCard(room, viewAsCardId, cardMatcher)) {
-            cards.push(viewAsCardId);
+          try {
+            const viewAsCardId = skill.viewAs(avaiableViewAs, player, viewAs).Id;
+            if (player.canUseCard(room, viewAsCardId, cardMatcher)) {
+              cards.push(viewAsCardId);
+            }
+          } catch {
+            // ignore malformed viewAs skill implementation
           }
         }
       }
@@ -459,7 +463,7 @@ export abstract class AiLibrary {
         availableCards.push(...player.getCardIds(area, skill.GeneralName));
       }
 
-      const avaiableViewAs = ViewAsSkillTriggerClass.createViewAsPossibilties(
+      const viewAsPossibilities = ViewAsSkillTriggerClass.createViewAsPossibilities(
         room,
         player,
         availableCards,
@@ -467,12 +471,16 @@ export abstract class AiLibrary {
         cardMatcher,
         [],
       );
-      if (avaiableViewAs) {
+      for (const avaiableViewAs of viewAsPossibilities) {
         const canViewAs = skill.canViewAs(room, player, avaiableViewAs, cardMatcher);
         for (const viewAs of canViewAs) {
-          const viewAsCardId = skill.viewAs(avaiableViewAs, player, viewAs).Id;
-          if (player.canUseCard(room, viewAsCardId, cardMatcher)) {
-            cards.push(viewAsCardId);
+          try {
+            const viewAsCardId = skill.viewAs(avaiableViewAs, player, viewAs).Id;
+            if (player.canUseCard(room, viewAsCardId, cardMatcher)) {
+              cards.push(viewAsCardId);
+            }
+          } catch {
+            // ignore malformed viewAs skill implementation
           }
         }
       }
