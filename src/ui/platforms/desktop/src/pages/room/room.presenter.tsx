@@ -16,11 +16,11 @@ import { Precondition } from 'core/shares/libs/precondition/precondition';
 import { Skill } from 'core/skills/skill';
 import { ImageLoader } from 'image_loader/image_loader';
 import * as mobx from 'mobx';
-import * as React from 'react';
 import { Point } from './animations/position';
 import { ClientRoomInfo, DisplayCardProp, RoomStore } from './room.store';
-import { Conversation, ConversationProps } from './ui/conversation/conversation';
-import { CardCategoryDialog, CardCategoryDialogProps } from './ui/dialog/card_category_dialog/card_category_dialog';
+import { RoomDialogDescriptor, RoomDialogType } from './room_dialog_descriptor';
+import { ConversationProps } from './ui/conversation/conversation';
+import { CardCategoryDialogProps } from './ui/dialog/card_category_dialog/card_category_dialog';
 
 export class RoomPresenter {
   constructor(private imageLoader: ImageLoader) {}
@@ -227,16 +227,31 @@ export class RoomPresenter {
   }
 
   @mobx.action
+  openViewDialog = (descriptor: RoomDialogDescriptor) => {
+    this.store.selectorViewDialog = undefined;
+    this.store.viewDialogDescriptor = descriptor;
+  };
+
+  @mobx.action
   createViewDialog = (dialog: JSX.Element) => {
+    this.store.viewDialogDescriptor = undefined;
     this.store.selectorViewDialog = dialog;
   };
   @mobx.action
   closeViewDialog() {
+    this.store.viewDialogDescriptor = undefined;
     this.store.selectorViewDialog = undefined;
   }
 
   @mobx.action
+  openDialog = (descriptor: RoomDialogDescriptor) => {
+    this.store.selectorDialog = undefined;
+    this.store.dialogDescriptor = descriptor;
+  };
+
+  @mobx.action
   createDialog = (dialog: JSX.Element) => {
+    this.store.dialogDescriptor = undefined;
     this.store.selectorDialog = dialog;
   };
 
@@ -244,26 +259,37 @@ export class RoomPresenter {
   createCardCategoryDialog = (
     props: Pick<CardCategoryDialogProps, Exclude<keyof CardCategoryDialogProps, 'imageLoader'>>,
   ) => {
-    this.store.selectorDialog = <CardCategoryDialog imageLoader={this.imageLoader} {...props} />;
+    this.openDialog({
+      type: RoomDialogType.CardCategory,
+      cardNames: props.cardNames,
+      onClick: props.onClick,
+    });
   };
 
   @mobx.action
   closeDialog() {
     this.disableActionButton('cancel');
+    this.store.dialogDescriptor = undefined;
     this.store.selectorDialog = undefined;
   }
 
   @mobx.action
   createIncomingConversation = (props: ConversationProps) => {
-    if (props.optionsActionHanlder) {
+    const wrappedHandlers: { [option: string]: () => void } | undefined = props.optionsActionHanlder ? {} : undefined;
+    if (props.optionsActionHanlder && wrappedHandlers) {
       for (const [option, action] of Object.entries(props.optionsActionHanlder)) {
-        props.optionsActionHanlder[option] = () => {
+        wrappedHandlers[option] = () => {
           this.closeIncomingConversation();
           action();
         };
       }
     }
-    this.store.incomingConversation = <Conversation {...props} />;
+    this.store.incomingConversation = undefined;
+    this.store.conversationDescriptor = {
+      conversation: props.conversation,
+      optionsActionHanlder: wrappedHandlers,
+      optionPrompt: props.optionPrompt,
+    };
   };
 
   @mobx.action
@@ -277,6 +303,7 @@ export class RoomPresenter {
 
   @mobx.action
   closeIncomingConversation() {
+    this.store.conversationDescriptor = undefined;
     this.store.incomingConversation = undefined;
   }
 

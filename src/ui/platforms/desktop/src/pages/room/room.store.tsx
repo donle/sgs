@@ -11,6 +11,7 @@ import { Skill } from 'core/skills/skill';
 import * as mobx from 'mobx';
 import * as React from 'react';
 import { AnimationPosition } from './animations/position';
+import { RoomConversationDescriptor, RoomDialogDescriptor } from './room_dialog_descriptor';
 
 export type ClientRoomInfo = {
   roomId: number;
@@ -38,6 +39,15 @@ export class RoomStore {
 
   @mobx.observable.ref
   clientPlayerId: PlayerId;
+
+  @mobx.observable.ref
+  dialogDescriptor: RoomDialogDescriptor | undefined;
+
+  @mobx.observable.ref
+  viewDialogDescriptor: RoomDialogDescriptor | undefined;
+
+  @mobx.observable.ref
+  conversationDescriptor: RoomConversationDescriptor | undefined;
 
   @mobx.observable.ref
   selectorDialog: JSX.Element | undefined;

@@ -32,6 +32,7 @@ import { RoomStore } from './room.store';
 import { Background } from './ui/background/background';
 import { Banner } from './ui/banner/banner';
 import { Dashboard } from './ui/dashboard/dashboard';
+import { RoomConversationRenderer, RoomDialogRenderer } from './ui/dialog/room_dialog_renderer';
 import { GameDialog } from './ui/game_dialog/game_dialog';
 import { GameBoard } from './ui/gameboard/gameboard';
 import { SeatsLayout } from './ui/seats_layout/seats_layout';
@@ -336,10 +337,25 @@ export class RoomPage extends React.Component<
     return (
       <div className={styles.room}>
         <Background image={background} />
+        <RoomDialogRenderer
+          descriptor={this.store.dialogDescriptor}
+          translator={this.props.translator}
+          imageLoader={this.props.imageLoader}
+          presenter={this.presenter}
+        />
+        <RoomDialogRenderer
+          descriptor={this.store.viewDialogDescriptor}
+          translator={this.props.translator}
+          imageLoader={this.props.imageLoader}
+          presenter={this.presenter}
+        />
         {this.store.selectorDialog}
         {this.store.selectorViewDialog}
 
-        <div className={styles.incomingConversation}>{this.store.incomingConversation}</div>
+        <div className={styles.incomingConversation}>
+          <RoomConversationRenderer descriptor={this.store.conversationDescriptor} translator={this.props.translator} />
+          {this.store.incomingConversation}
+        </div>
         {this.store.room && (
           <div className={styles.roomBoard}>
             <Banner

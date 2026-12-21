@@ -12,6 +12,28 @@ export type TranslatedCardObject = {
   cardNumber: string;
   cardName: string;
 };
+
+export type TranslationToken =
+  | {
+      type: 'text';
+      text: string;
+      bold?: boolean;
+      color?: string;
+    }
+  | {
+      type: 'player';
+      text: string;
+      color: string;
+    }
+  | {
+      type: 'card';
+      cardName: string;
+      cardSuit: CardSuit;
+      suitSymbol: string;
+      cardNumber: string;
+      isRed: boolean;
+    };
+
 type EmojiOrImageTranslationDictionary = {
   [k: string]: JSX.Element;
 };
@@ -148,6 +170,129 @@ export class ClientTranslationModule extends TranslationModule {
 
   public disPatchedPureText(text: string): JSX.Element {
     return <span style={this.boldTextStyle}>{text.slice(TranslationPack.pureTextSign.length)}</span>;
+  }
+
+  private static getSuitSymbol(suit: CardSuit): string {
+    switch (suit) {
+      case CardSuit.Spade:
+        return '♠';
+      case CardSuit.Heart:
+        return '♥';
+      case CardSuit.Club:
+        return '♣';
+      case CardSuit.Diamond:
+        return '♦';
+      default:
+        return '';
+    }
+  }
+
+  private translatePatchedCardTokens(text: string, dictionary: TranslationsDictionary): TranslationToken[] {
+    const cardTextArray: string[] = JSON.parse(text.slice(TranslationPack.translateCardObjectSign.length));
+    return cardTextArray.map(cardText => {
+      const [cardName, cardSuitString, cardNumber] = cardText.split(' ');
+      const cardSuit = TranslationPack.dispatchEmojiOrImageInTranslation(cardSuitString) as CardSuit;
+      return {
+        type: 'card',
+        cardName: dictionary[cardName] || cardName,
+        cardSuit,
+        suitSymbol: ClientTranslationModule.getSuitSymbol(cardSuit),
+        cardNumber: ClientTranslationModule.getCardNumber(parseInt(cardNumber, 10)),
+        isRed: cardSuit === CardSuit.Heart || cardSuit === CardSuit.Diamond,
+      };
+    });
+  }
+
+  private translatePatchedPlayerTokens(text: string, dictionary: TranslationsDictionary): TranslationToken[] {
+    const playerObjectArray: string[] = JSON.parse(text.slice(TranslationPack.translatePlayerObjectSign.length));
+    const translatedPlayerObject = playerObjectArray.map(playerText => {
+      const [characterName, position] = playerText.split(' ');
+      const formattedPosition = `seat ${position}`;
+      return (
+        `${dictionary[characterName] || characterName}(${dictionary[formattedPosition] || formattedPosition})` +
+        (this.currentPlayer && this.currentPlayer.Position.toString() === position ? `(${dictionary['you']})` : '')
+      );
+    });
+    return [
+      {
+        type: 'player',
+        text: translatedPlayerObject.join(','),
+        color: '#C65719',
+      },
+    ];
+  }
+
+  public trxTokens(rawText: string): TranslationToken[] {
+    const dispatchedObject = TranslationPack.dispatch(rawText);
+    const dictionary = this.dictionary.get(this.currentLanguage);
+
+    if (!dispatchedObject) {
+      if (dictionary) {
+        if (TranslationPack.isCardObjectText(rawText)) {
+          return this.translatePatchedCardTokens(rawText, dictionary);
+        } else if (TranslationPack.isPlayerObjectText(rawText)) {
+          return this.translatePatchedPlayerTokens(rawText, dictionary);
+        }
+      }
+      return [{ type: 'text', text: this.tr(rawText) }];
+    }
+
+    const translatedOriginalText = dictionary
+      ? dictionary[dispatchedObject.original] || dispatchedObject.original
+      : dispatchedObject.original;
+    const paramIndex = translatedOriginalText
+      .match(/\{[0-9]\}/g)
+      ?.map(indexString => parseInt(indexString.replace(/(\{|\})/g, ''), 10));
+    if (!paramIndex) {
+      return [{ type: 'text', text: this.tr(rawText) }];
+    }
+
+    const paramTokensList: TranslationToken[][] = dispatchedObject.params.map(param => {
+      if (typeof param === 'string' && dictionary) {
+        if (TranslationPack.isCardObjectText(param)) {
+          return this.translatePatchedCardTokens(param, dictionary);
+        } else if (TranslationPack.isPlayerObjectText(param)) {
+          return this.translatePatchedPlayerTokens(param, dictionary);
+        } else if (TranslationPack.isPureTextParameter(param)) {
+          return [{ type: 'text', text: param.slice(TranslationPack.pureTextSign.length), bold: true }];
+        } else if (TranslationPack.isTextArrayText(param)) {
+          const text = param
+            .slice(TranslationPack.translateTextArraySign.length)
+            .split(',')
+            .map(subParam => dictionary[subParam] || subParam)
+            .join(',');
+          return [{ type: 'text', text, bold: true }];
+        }
+      }
+
+      return [{ type: 'text', text: String(dictionary ? dictionary[param] || param : param), bold: true }];
+    });
+
+    const tokens: TranslationToken[] = [];
+    const splitRawText = translatedOriginalText.split(/\{[0-9]\}/).map(splitStr => splitStr.trim());
+    for (let i = 0; i < splitRawText.length; i++) {
+      if (splitRawText[i]) {
+        tokens.push({ type: 'text', text: splitRawText[i] });
+      }
+      if (paramTokensList[paramIndex[i]]) {
+        tokens.push(...paramTokensList[paramIndex[i]]);
+      }
+    }
+
+    return tokens;
+  }
+
+  public toPlainText(rawText: string): string {
+    return this.trxTokens(rawText)
+      .map(token => {
+        if (token.type === 'card') {
+          return `[${token.cardName}${token.suitSymbol}${token.cardNumber}]`;
+        }
+        return token.text;
+      })
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   public trx(rawText: string): JSX.Element {
