@@ -1,12 +1,14 @@
+import { FaEnSkillTrigger } from 'core/ai/skills/characters/yijiang2014/faen';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, ChainLockStage, TurnOverStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(FaEnSkillTrigger)
 @CommonSkill({ name: 'faen', description: 'faen_description' })
 export class FaEn extends TriggerSkill {
   public isTriggerable(

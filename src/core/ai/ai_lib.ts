@@ -333,6 +333,9 @@ export abstract class AiLibrary {
             )!,
           ),
         );
+        if (selectedCard !== undefined) {
+          fromArea = PlayerCardsArea.EquipArea;
+        }
       }
     }
 

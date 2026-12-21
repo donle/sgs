@@ -1,11 +1,13 @@
+import { FuLiSkillTrigger } from 'core/ai/skills/characters/yijiang2012/fuli';
 import { CharacterNationality } from 'core/characters/character';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PlayerDyingStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { LimitSkill } from 'core/skills/skill_wrappers';
+import { AI, LimitSkill } from 'core/skills/skill_wrappers';
 
+@AI(FuLiSkillTrigger)
 @LimitSkill({ name: 'fuli', description: 'fuli_description' })
 export class FuLi extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PlayerDyingEvent>, stage?: AllStage): boolean {

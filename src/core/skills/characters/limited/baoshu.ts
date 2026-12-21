@@ -1,3 +1,4 @@
+import { BaoShuSkillTrigger } from 'core/ai/skills/characters/limited/baoshu';
 import { CardDrawReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, DrawCardStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
@@ -5,9 +6,10 @@ import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { MarkEnum } from 'core/shares/types/mark_list';
 import { OnDefineReleaseTiming, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(BaoShuSkillTrigger)
 @CommonSkill({ name: 'baoshu', description: 'baoshu_description' })
 export class BaoShu extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers>, stage?: AllStage): boolean {

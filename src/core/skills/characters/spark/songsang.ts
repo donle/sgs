@@ -1,10 +1,12 @@
+import { SongSangSkillTrigger } from 'core/ai/skills/characters/spark/songsang';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PlayerDiedStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { LimitSkill } from 'core/skills/skill_wrappers';
+import { AI, LimitSkill } from 'core/skills/skill_wrappers';
 
+@AI(SongSangSkillTrigger)
 @LimitSkill({ name: 'songsang', description: 'songsang_description' })
 export class SongSang extends TriggerSkill {
   public get RelatedSkills(): string[] {

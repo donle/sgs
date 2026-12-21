@@ -1,3 +1,4 @@
+import { MiZhaoSkillTrigger } from 'core/ai/skills/characters/sp/mizhao';
 import { VirtualCard } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -5,9 +6,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(MiZhaoSkillTrigger)
 @CommonSkill({ name: 'mizhao', description: 'mizhao_description' })
 export class MiZhao extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

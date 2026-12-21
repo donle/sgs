@@ -1,11 +1,13 @@
+import { BaiYiSkillTrigger } from 'core/ai/skills/characters/mobile/baiyi';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { LimitSkill } from 'core/skills/skill_wrappers';
+import { AI, LimitSkill } from 'core/skills/skill_wrappers';
 
+@AI(BaiYiSkillTrigger)
 @LimitSkill({ name: 'baiyi', description: 'baiyi_description' })
 export class BaiYi extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

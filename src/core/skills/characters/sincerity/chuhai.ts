@@ -1,3 +1,4 @@
+import { ChuHaiSkillTrigger } from 'core/ai/skills/characters/sincerity/chuhai';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -10,6 +11,7 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import {
+  AI,
   ActiveSkill,
   CommonSkill,
   OnDefineReleaseTiming,
@@ -18,6 +20,7 @@ import {
   TriggerSkill,
 } from 'core/skills/skill';
 
+@AI(ChuHaiSkillTrigger)
 @CommonSkill({ name: 'chuhai', description: 'chuhai_description' })
 export class ChuHai extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

@@ -1,11 +1,13 @@
+import { ShaMengSkillTrigger } from 'core/ai/skills/characters/wisdom/shameng';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(ShaMengSkillTrigger)
 @CommonSkill({ name: 'shameng', description: 'shameng_description' })
 export class ShaMeng extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

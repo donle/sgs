@@ -1,3 +1,4 @@
+import { JingLveSkillTrigger } from 'core/ai/skills/characters/mobile/jinglve';
 import { VirtualCard } from 'core/cards/card';
 import { CardChoosingOptions, CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -9,11 +10,12 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Functional } from 'core/shares/libs/functional';
 import { ActiveSkill, OnDefineReleaseTiming, ResponsiveSkill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
 type JingLveMapper = { [playerId: string]: CardId };
 
+@AI(JingLveSkillTrigger)
 @CommonSkill({ name: 'jinglve', description: 'jinglve_description' })
 export class JingLve extends ActiveSkill {
   public static readonly JingLveMapper = 'jinglve_mapper';

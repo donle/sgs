@@ -1,3 +1,4 @@
+import { TanBeiSkillTrigger } from 'core/ai/skills/characters/decade/tanbei';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -13,9 +14,10 @@ import {
   RulesBreakerSkill,
   TriggerSkill,
 } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(TanBeiSkillTrigger)
 @CommonSkill({ name: 'tanbei', description: 'tanbei_description' })
 export class TanBei extends ActiveSkill {
   public static readonly TanBeiTarget = 'tanbei_target';

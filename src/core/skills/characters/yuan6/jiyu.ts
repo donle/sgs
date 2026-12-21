@@ -1,3 +1,4 @@
+import { JiYuSkillTrigger } from 'core/ai/skills/characters/yuan6/jiyu';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -8,9 +9,10 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, FilterSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(JiYuSkillTrigger)
 @CommonSkill({ name: 'jiyu', description: 'jiyu_description' })
 export class JiYu extends ActiveSkill {
   public static readonly BannedSuits = 'jiyu_banned_suits';

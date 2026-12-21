@@ -1,3 +1,4 @@
+import { MouLiSkillTrigger } from 'core/ai/skills/characters/sincerity/mouli';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -11,9 +12,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { System } from 'core/shares/libs/system';
-import { ActiveSkill, CommonSkill, OnDefineReleaseTiming, TriggerSkill, ViewAsSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill, OnDefineReleaseTiming, TriggerSkill, ViewAsSkill } from 'core/skills/skill';
 import { PersistentSkill, ShadowSkill, SideEffectSkill } from 'core/skills/skill_wrappers';
 
+@AI(MouLiSkillTrigger)
 @CommonSkill({ name: 'mouli', description: 'mouli_description' })
 export class MouLi extends ActiveSkill implements OnDefineReleaseTiming {
   public static readonly MouLiLi = 'mouli:li';

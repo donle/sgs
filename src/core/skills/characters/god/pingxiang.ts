@@ -1,11 +1,13 @@
+import { PingXiangSkillTrigger } from 'core/ai/skills/characters/god/pingxiang';
 import { VirtualCard } from 'core/cards/card';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { PlayerPhase } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { ActiveSkill, CommonSkill, RulesBreakerSkill, ShadowSkill } from 'core/skills/skill';
-import { LimitSkill } from 'core/skills/skill_wrappers';
+import { AI, LimitSkill } from 'core/skills/skill_wrappers';
 
+@AI(PingXiangSkillTrigger)
 @LimitSkill({ name: 'pingxiang', description: 'pingxiang_description' })
 export class PingXiang extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

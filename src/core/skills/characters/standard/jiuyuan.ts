@@ -1,13 +1,15 @@
+import { JiuYuanSkillTrigger } from 'core/ai/skills/characters/standard/jiuyuan';
 import { CharacterNationality } from 'core/characters/character';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
 import { AimStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { LordSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, LordSkill, TriggerSkill } from 'core/skills/skill';
 import { CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(JiuYuanSkillTrigger)
 @CommonSkill({ name: 'jiuyuan', description: 'jiuyuan_description' })
 @LordSkill
 export class JiuYuan extends TriggerSkill {

@@ -1,3 +1,4 @@
+import { WuJiSkillTrigger } from 'core/ai/skills/characters/sp/wuji';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -9,9 +10,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { AwakeningSkill } from 'core/skills/skill_wrappers';
+import { AI, AwakeningSkill } from 'core/skills/skill_wrappers';
 import { HuXiao } from './huxiao';
 
+@AI(WuJiSkillTrigger)
 @AwakeningSkill({ name: 'wuji', description: 'wuji_description' })
 export class WuJi extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers>, stage?: AllStage): boolean {

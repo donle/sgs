@@ -1,3 +1,4 @@
+import { BaZhanSkillTrigger } from 'core/ai/skills/characters/limited/bazhan';
 import { Alcohol } from 'core/cards/legion_fight/alcohol';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,9 +8,10 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Algorithm } from 'core/shares/libs/algorithm';
 import { ActiveSkill, SwitchSkillState } from 'core/skills/skill';
-import { CommonSkill, SwitchSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, SwitchSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(BaZhanSkillTrigger)
 @SwitchSkill()
 @CommonSkill({ name: 'bazhan', description: 'bazhan_description' })
 export class BaZhan extends ActiveSkill {

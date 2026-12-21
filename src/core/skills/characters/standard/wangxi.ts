@@ -1,10 +1,12 @@
+import { WangXiSkillTrigger } from 'core/ai/skills/characters/standard/wangxi';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, DamageEffectStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(WangXiSkillTrigger)
 @CommonSkill({ name: 'wangxi', description: 'wangxi_description' })
 export class WangXi extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.DamageEvent>, stage?: AllStage) {

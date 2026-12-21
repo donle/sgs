@@ -1,12 +1,14 @@
+import { HongJuSkillTrigger } from 'core/ai/skills/characters/thunder/hongju';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { AwakeningSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, AwakeningSkill, TriggerSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 import { ZhengRong } from './zhengrong';
 
+@AI(HongJuSkillTrigger)
 @AwakeningSkill({ name: 'hongju', description: 'hongju_description' })
 export class HongJu extends TriggerSkill {
   public get RelatedSkills(): string[] {

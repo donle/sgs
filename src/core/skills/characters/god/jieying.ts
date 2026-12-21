@@ -1,3 +1,4 @@
+import { JieYingSkillTrigger } from 'core/ai/skills/characters/god/jieying';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardDrawReason, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -17,8 +18,9 @@ import { Room } from 'core/room/room';
 import { MarkEnum } from 'core/shares/types/mark_list';
 import { RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(JieYingSkillTrigger)
 @CommonSkill({ name: 'jieying', description: 'jieying_description' })
 export class JieYing extends TriggerSkill implements OnDefineReleaseTiming {
   async whenLosingSkill(room: Room, player: Player) {

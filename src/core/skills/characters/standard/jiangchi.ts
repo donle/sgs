@@ -1,3 +1,4 @@
+import { JiangChiSkillTrigger } from 'core/ai/skills/characters/standard/jiangchi';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -15,6 +16,7 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import {
+  AI,
   CommonSkill,
   FilterSkill,
   OnDefineReleaseTiming,
@@ -24,6 +26,7 @@ import {
   TriggerSkill,
 } from 'core/skills/skill';
 
+@AI(JiangChiSkillTrigger)
 @CommonSkill({ name: 'jiangchi', description: 'jiangchi_description' })
 export class JiangChi extends TriggerSkill {
   public static readonly ExtraFlag = 'jiangchi_extra';

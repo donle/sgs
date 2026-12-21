@@ -61,26 +61,334 @@ const { PlayerCardsArea, PlayerRole } = require('core/player/player_props');
 const { ActiveSkill, TriggerSkill } = require('core/skills/skill');
 const { GameMode } = require('core/shares/types/room_props');
 const { CharacterGender, CharacterNationality } = require('core/characters/character');
-const { EventPacker } = require('core/event/event_packer');
 const { GameEventIdentifiers } = require('core/event/event');
+const { EventPacker } = require('core/event/event_packer');
+const { PlayerPhase } = require('core/game/stage_processor');
+const {
+  handleAskForChoosingCardAvailableTargetEvent,
+  handleAskForChoosingCardFallback,
+  handleAskForChoosingOptionsFallback,
+} = require('core/ai/skills/generic/choice_handlers');
 const cards = require('core/game/package_loader/loader.cards').CardLoader.getInstance().getAllCards();
 
 const CHARACTER_AI_SKILLS = [
-  'fanjian', 'gongxin', 'guose', 'jianyan', 'jieyin', 'jijie', 'lijian', 'qingnang', 'rende', 'yijue',
-  'qiangxi', 'quhu', 'tianyi', 'dimeng', 'luanwu', 'zhijian', 'yeyan', 'wuqian', 'yingba', 'ganlu',
-  'mingce', 'sanyao', 'xianzhen', 'anxu', 'gongqi', 'jiefan', 'paiyi', 'fencheng', 'junxing', 'mieji',
-  'qiaoshuo', 'shenxing', 'xianzhou', 'anguo', 'huaiyi', 'mingjian', 'wurong', 'fenxun', 'juesi', 'lihun',
-  'quji', 'shoufu', 'xuehen', 'cuijian', 'kuangfu', 'liushi', 'daoshu', 'zhafu', 'mou_keji', 'mou_zhiheng',
-  'biyue', 'fankui', 'ganglie', 'guanxing', 'jizhi', 'lianying', 'liuli', 'luoshen', 'qiaomeng', 'tuxi',
-  'leiji', 'piaoling', 'shebian', 'jianchu', 'jieming', 'fangzhu', 'haoshi', 'yinghun', 'fangquan', 'qiaobian',
-  'guzheng', 'sishu', 'zhiji', 'jujian', 'luoying', 'pojun', 'xuanhuo', 'zhiman', 'chunlao', 'qianxi',
-  'quanji', 'zhiyu', 'zishou', 'chengxiang', 'duodao', 'longyin', 'qiuyuan', 'bingyi', 'jiaojin', 'qieting',
-  'yonglve', 'huituo', 'qingxi', 'shifei', 'yaoming', 'bingzheng', 'chongzhen', 'danlao', 'hongyuan', 'jijun',
+  'anguo',
+  'anxu',
+  'baijia',
+  'baiyi',
+  'baiyin',
+  'baonve',
+  'baoshu',
+  'bazhan',
+  'beishui',
+  'bihuo',
+  'bingyi',
+  'bingzheng',
+  'biyue',
+  'boming',
+  'botu',
+  'boyan',
+  'buyi',
+  'chaofeng',
+  'chenglve',
+  'chengxiang',
+  'chengzhang',
+  'chongzhen',
+  'choujue',
+  'chuanshu',
+  'chuhai',
+  'chunlao',
+  'cuijian',
+  'cuike',
+  'cuirui',
+  'danlao',
+  'danshou',
+  'daoshu',
+  'dawu',
+  'dimeng',
+  'dinghan',
+  'duanfa',
+  'dujiang',
+  'duliang',
+  'duodao',
+  'duoji',
+  'duorui',
+  'enyuan',
+  'faen',
+  'fangquan',
+  'fangzhu',
+  'fanjian',
+  'fankui',
+  'fanxiang',
+  'feijun',
+  'fencheng',
+  'fengliang',
+  'fenglve',
+  'fenji',
+  'fenli',
+  'fenwei',
+  'fenxun',
+  'fuli',
+  'fuman',
+  'ganglie',
+  'ganlu',
+  'god_huishi',
+  'god_huishi_sec',
+  'god_tianyi',
+  'gongqi',
+  'gongxin',
+  'guanxing',
+  'guicai',
+  'guidao',
+  'guixin',
+  'guolun',
+  'guose',
+  'guzheng',
+  'hanzhan',
+  'haoshi',
+  'hongju',
+  'hongyi',
+  'hongyuan',
+  'huairou',
+  'huaiyi',
+  'huangtian',
+  'huashen',
+  'huituo',
+  'hujia',
+  'hunzi',
+  'j3_zongshi',
+  'jianchu',
+  'jiang',
+  'jiangchi',
+  'jianxiong',
+  'jianyan',
+  'jianyu',
+  'jianzhan',
+  'jiaojin',
+  'jiefan',
+  'jieming',
+  'jieyin',
+  'jieying',
+  'jiezhen',
+  'jiezhong',
+  'jigong',
+  'jijie',
+  'jijun',
+  'jilve',
+  'jingce',
+  'jinglve',
+  'jishe',
+  'jiuyuan',
+  'jiyu',
+  'jiyuan',
+  'jizhi',
+  'juece',
+  'juesi',
+  'jueyan',
+  'jujian',
+  'junxing',
+  'jushou',
+  'juyi',
+  'kannan',
+  'keji',
+  'kuangbi',
+  'kuangfeng',
+  'kuangfu',
+  'kuanggu',
+  'kurou',
+  'leiji',
+  'lianpo',
+  'lianying',
+  'liegong',
+  'lieren',
+  'lihun',
+  'lihuo',
+  'liji',
+  'lijian',
+  'limu',
+  'liubei_shichou',
+  'liuli',
+  'liushi',
+  'liyu',
+  'longyin',
+  'luanwu',
+  'luoshen',
+  'luoyi',
+  'luoying',
+  'lveming',
+  'mangqing',
+  'mieji',
+  'mingce',
+  'mingjian',
+  'minsi',
+  'mizhao',
+  'mobile_yizheng',
+  'mou_keji',
+  'mou_zhiheng',
+  'moucuan',
+  'mouli',
+  'niepan',
+  'paiyi',
+  'piaoling',
+  'pindi',
+  'pingjian',
+  'pingkou',
+  'pingxiang',
+  'pojun',
+  'poshi',
+  'powei',
+  'poxi',
+  'poxiang',
+  'qiangxi',
+  'qiangzhi',
+  'qianxi',
+  'qianxin',
+  'qianxun',
+  'qiaobian',
+  'qiaomeng',
+  'qiaoshi',
+  'qiaoshuo',
+  'qieting',
+  'qimou',
+  'qingce',
+  'qingjian',
+  'qingnang',
+  'qingxi',
+  'qingyu',
+  'qinxue',
+  'qiuyuan',
+  'qixing',
+  'quanfeng',
+  'quanji',
+  'quhu',
+  'quji',
+  'rende',
+  'renxin',
+  'ruoyu',
+  'sanyao',
+  'shameng',
+  'shanli',
+  'shebian',
+  'shelie',
+  'shenduan',
+  'shenfen',
+  'shenshi',
+  'shensu',
+  'shenxing',
+  'shifei',
+  'shoufu',
+  'sidi',
+  'sishu',
+  'songci',
+  'songsang',
+  'songshu',
+  'songwei',
+  'std_xuanfeng',
+  'tanbei',
+  'tiandu',
+  'tiansuan',
+  'tianxiang',
+  'tianyi',
+  'tieji',
+  'tishen',
+  'tongji',
+  'tunjun',
+  'tuntian',
+  'tuxi',
+  'wangxi',
+  'wanlan',
+  'wanwei',
+  'weikui',
+  'weimeng',
+  'wengua',
+  'wuji',
+  'wulie',
+  'wuqian',
+  'wurong',
+  'wuyuan',
+  'xiangshu',
+  'xiansi',
+  'xiantu',
+  'xianzhen',
+  'xianzhou',
+  'xin_yinju',
+  'xingshang',
+  'xingshuai',
+  'xingxue',
+  'xingxue_ex',
+  'xinsheng',
+  'xionghuo',
+  'xiongluan',
+  'xiongyi',
+  'xuanfeng',
+  'xuanhuo',
+  'xuehen',
+  'xueyi',
+  'xuezhao',
+  'xunxun',
+  'xushen',
+  'yajiao',
+  'yangwei',
+  'yanyu',
+  'yanzhu',
+  'yanzhu_ex',
+  'yaoming',
+  'yeyan',
+  'yiji',
+  'yijiao',
+  'yijue',
+  'yingba',
+  'yinghun',
+  'yongjin',
+  'yonglve',
+  'yuce',
+  'zaiqi',
+  'zaoxian',
+  'zengdao',
+  'zenhui',
+  'zhafu',
+  'zhanhuo',
+  'zhanyi',
+  'zhanyuan',
+  'zhaoxin',
+  'zhenliang',
+  'zhi_qiai',
+  'zhi_sanchen',
+  'zhiba',
+  'zhiji',
+  'zhijian',
+  'zhiman',
+  'zhiyan',
+  'zhiyu',
+  'zhongyong',
+  'zhoufu',
+  'zhuangrong',
+  'zhuhai',
+  'zhuikong',
+  'zhuiyi',
+  'zili',
+  'zishou',
+  'ziyuan',
+  'zongxuan',
+  'zunwei',
+  'zuoding',
 ];
 
 const cardNames = [
-  'slash', 'jink', 'peach', 'guohechaiqiao', 'wuzhongshengyou', 'duel', 'lebusishu', 'nanmanruqing',
-  'baguazhen', 'zhuque', 'shunshouqianyang', 'fire_attack', 'alcohol', 'tiesuolianhuan',
+  'slash',
+  'jink',
+  'peach',
+  'guohechaiqiao',
+  'wuzhongshengyou',
+  'duel',
+  'lebusishu',
+  'nanmanruqing',
+  'baguazhen',
+  'zhuque',
+  'shunshouqianyang',
+  'fire_attack',
+  'alcohol',
+  'tiesuolianhuan',
 ];
 function findCard(name) {
   return cards.find(c => c.Name === name || c.GeneralName === name);
@@ -93,7 +401,9 @@ const blackTrickCard = cards.find(c => c.GeneralName === 'guohechaiqiao') || fin
 const redCard = cards.find(c => c.isRed && c.isRed()) || slashCard;
 
 function makeWorld() {
-  const characters = CharacterLoader.getInstance().getAllCharacters().filter(c => c != null);
+  const characters = CharacterLoader.getInstance()
+    .getAllCharacters()
+    .filter(c => c != null);
   const character = characters[0];
   const createPlayer = (id, role, position) => {
     const p = new ServerPlayer(id, id, position, character && character.Id);
@@ -145,33 +455,82 @@ function makeWorld() {
     Info: { gameMode: GameMode.Standard, cardExtensions: [], characterExtensions: [] },
     Players: players,
     AlivePlayers: players,
-    get CurrentPlayer() { return state.currentPlayer; },
-    set CurrentPlayer(value) { state.currentPlayer = value; },
-    get CurrentPhasePlayer() { return state.currentPhasePlayer; },
-    set CurrentPhasePlayer(value) { state.currentPhasePlayer = value; },
-    get CurrentPhasePlayerPhase() { return state.currentPhase; },
+    get CurrentPlayer() {
+      return state.currentPlayer;
+    },
+    set CurrentPlayer(value) {
+      state.currentPlayer = value;
+    },
+    get CurrentPhasePlayer() {
+      return state.currentPhasePlayer;
+    },
+    set CurrentPhasePlayer(value) {
+      state.currentPhasePlayer = value;
+    },
+    get CurrentPhasePlayerPhase() {
+      return state.currentPhase;
+    },
     getPlayerById(id) {
       const player = players.find(p => p.Id === id);
-      if (!player) throw new Error('Unknown player ' + id);
+      if (!player) {
+        throw new Error('Unknown player ' + id);
+      }
       return player;
     },
-    getOtherPlayers(id) { return players.filter(p => p.Id !== id); },
-    getAlivePlayersFrom() { return players.slice(); },
-    getAlivePlayers() { return players.slice(); },
-    getOtherPlayersFrom(id) { return players.filter(p => p.Id !== id); },
-    getAllPlayersFrom() { return players.slice(); },
-    canDropCard() { return true; },
-    canAttack() { return true; },
-    canUseCardTo() { return true; },
-    canPlaceCardTo() { return true; },
-    withinAttackDistance() { return true; },
-    distanceBetween() { return 1; },
-    canPindian() { return true; },
-    isCardOnProcessing() { return false; },
-    isCardInDropStack() { return false; },
-    getFlag(id, name) { return state.flags[id + ':' + name]; },
-    setFlag(id, name, value) { state.flags[id + ':' + name] = value; },
-    removeFlag(id, name) { delete state.flags[id + ':' + name]; },
+    getOtherPlayers(id) {
+      return players.filter(p => p.Id !== id);
+    },
+    getAlivePlayersFrom() {
+      return players.slice();
+    },
+    getAlivePlayers() {
+      return players.slice();
+    },
+    getOtherPlayersFrom(id) {
+      return players.filter(p => p.Id !== id);
+    },
+    getAllPlayersFrom() {
+      return players.slice();
+    },
+    canDropCard() {
+      return true;
+    },
+    canAttack() {
+      return true;
+    },
+    canUseCardTo() {
+      return true;
+    },
+    isAvailableTarget() {
+      return true;
+    },
+    canPlaceCardTo() {
+      return true;
+    },
+    withinAttackDistance() {
+      return true;
+    },
+    distanceBetween() {
+      return 1;
+    },
+    canPindian() {
+      return true;
+    },
+    isCardOnProcessing() {
+      return false;
+    },
+    isCardInDropStack() {
+      return false;
+    },
+    getFlag(id, name) {
+      return state.flags[id + ':' + name];
+    },
+    setFlag(id, name, value) {
+      state.flags[id + ':' + name] = value;
+    },
+    removeFlag(id, name) {
+      delete state.flags[id + ':' + name];
+    },
     getMark(id, mark) {
       const m = state.marks[id];
       return m && m[mark] !== undefined ? m[mark] : mark === 10 ? 4 : 0;
@@ -179,25 +538,51 @@ function makeWorld() {
     addMark() {},
     removeMark() {},
     addInvisibleMark() {},
-    getInvisibleMark() { return 0; },
+    getInvisibleMark() {
+      return 0;
+    },
     removeInvisibleMark() {},
-    getRoomInfo() { return { gameMode: GameMode.Standard }; },
+    getRoomInfo() {
+      return { gameMode: GameMode.Standard };
+    },
     CommonRules: {
-      canUseCard() { return true; },
-      canUseCardTo() { return true; },
-      getCardUsableTimes() { return 1; },
-      getCardAdditionalNumberOfTargets() { return 0; },
-      getPlayerCommonRules() { return {}; },
-      getBaseHoldCardNumber() { return 4; },
+      canUseCard() {
+        return true;
+      },
+      canUseCardTo() {
+        return true;
+      },
+      getCardUsableTimes() {
+        return 1;
+      },
+      getCardAdditionalNumberOfTargets() {
+        return 0;
+      },
+      getPlayerCommonRules() {
+        return {};
+      },
+      getBaseHoldCardNumber() {
+        return 4;
+      },
       addAdditionalHoldCardNumber() {},
       addCardUsableTimes() {},
     },
     Analytics: {
-      getDamageRecord() { return []; },
-      getRecordEvents() { return []; },
-      getCardDropRecord(id) { return state.analyticsDrop[id] || []; },
-      getCardLostRecord() { return []; },
-      getCardUseRecord() { return []; },
+      getDamageRecord() {
+        return [];
+      },
+      getRecordEvents() {
+        return [];
+      },
+      getCardDropRecord(id) {
+        return state.analyticsDrop[id] || [];
+      },
+      getCardLostRecord() {
+        return [];
+      },
+      getCardUseRecord() {
+        return [];
+      },
     },
     turnOver() {},
     loseHp() {},
@@ -211,24 +596,38 @@ function makeWorld() {
     obtainSkill() {},
     loseSkill() {},
     judge() {},
-    doAskForCommonly() { return Promise.resolve({}); },
+    doAskForCommonly() {
+      return Promise.resolve({});
+    },
     notify() {},
     doNotify() {},
     broadcast() {},
     putCards() {},
-    getCards() { return []; },
-    findCardsByMatcherFrom() { return []; },
-    canUseCard() { return true; },
+    getCards() {
+      return [];
+    },
+    findCardsByMatcherFrom() {
+      return [];
+    },
+    canUseCard() {
+      return true;
+    },
     sortPlayersByPosition() {},
     endPhase() {},
     skip() {},
     changeArmor() {},
     refreshPlayerOnceSkill() {},
-    syncGameCommonRules(fn) { try { typeof fn === 'function' && fn({}); } catch (e) {} },
+    syncGameCommonRules(fn) {
+      try {
+        typeof fn === 'function' && fn({});
+      } catch (e) {}
+    },
   };
   return { room, players, ai, friend, enemy, enemy2, state };
 }
-function peachCard() { return findCard('peach') || slashCard; }
+function peachCard() {
+  return findCard('peach') || slashCard;
+}
 
 const world = makeWorld();
 const { room, ai, friend, enemy, enemy2, state } = world;
@@ -238,10 +637,12 @@ const byName = name => allSkills.find(s => s.Name === name);
 
 const failures = [];
 const assert = (condition, message) => {
-  if (!condition) failures.push(message);
+  if (!condition) {
+    failures.push(message);
+  }
 };
 
-assert(CHARACTER_AI_SKILLS.length === 100, 'expected 100 character AI skills');
+assert(CHARACTER_AI_SKILLS.length === 300, 'expected 300 character AI skills');
 for (const name of CHARACTER_AI_SKILLS) {
   const skill = byName(name);
   assert(!!skill, `missing skill ${name}`);
@@ -260,7 +661,12 @@ const phaseEvent = (playerId, toStage) =>
 const phaseChangeEvent = (toPlayer, to) =>
   EventPacker.createIdentifierEvent(GameEventIdentifiers.PhaseChangeEvent, { toPlayer, to, fromPlayer: toPlayer });
 const damageEvent = (fromId, toId) =>
-  EventPacker.createIdentifierEvent(GameEventIdentifiers.DamageEvent, { fromId, toId, damage: 1, cardIds: [slashCard.Id] });
+  EventPacker.createIdentifierEvent(GameEventIdentifiers.DamageEvent, {
+    fromId,
+    toId,
+    damage: 1,
+    cardIds: [slashCard.Id],
+  });
 const aimEvent = (fromId, toId, byCardId) =>
   EventPacker.createIdentifierEvent(GameEventIdentifiers.AimEvent, {
     fromId,
@@ -307,9 +713,13 @@ const events = [
 ];
 for (const name of CHARACTER_AI_SKILLS) {
   const skill = byName(name);
-  if (!skill) continue;
+  if (!skill) {
+    continue;
+  }
   const trigger = skill.tryToCallAiTrigger();
-  if (!trigger) continue;
+  if (!trigger) {
+    continue;
+  }
   try {
     if (skill instanceof ActiveSkill) {
       trigger.skillTrigger(room, ai, skill, undefined);
@@ -341,8 +751,13 @@ for (const name of CHARACTER_AI_SKILLS) {
 
   // guzheng: only take over enemy discards when there is more than one card to gain.
   verify('guzheng', (trigger, skill) => {
-    state.analyticsDrop.enemy = [{ infos: [{ movingCards: [{ card: slashCard.Id, fromArea: PlayerCardsArea.HandArea }] }] }];
-    assert(!trigger.skillTrigger(room, ai, skill, phaseEvent('enemy', 4)), 'guzheng should skip enemy single-card discard');
+    state.analyticsDrop.enemy = [
+      { infos: [{ movingCards: [{ card: slashCard.Id, fromArea: PlayerCardsArea.HandArea }] }] },
+    ];
+    assert(
+      !trigger.skillTrigger(room, ai, skill, phaseEvent('enemy', 4)),
+      'guzheng should skip enemy single-card discard',
+    );
     state.analyticsDrop.enemy = [
       {
         infos: [
@@ -355,7 +770,10 @@ for (const name of CHARACTER_AI_SKILLS) {
         ],
       },
     ];
-    assert(!!trigger.skillTrigger(room, ai, skill, phaseEvent('enemy', 4)), 'guzheng should trigger on enemy multi-card discard');
+    assert(
+      !!trigger.skillTrigger(room, ai, skill, phaseEvent('enemy', 4)),
+      'guzheng should trigger on enemy multi-card discard',
+    );
   });
 
   // zhiji: recover when low, otherwise draw.
@@ -382,7 +800,10 @@ for (const name of CHARACTER_AI_SKILLS) {
       { toId: 'ai', cardIds: [slashCard.Id, jinkCard.Id], amount: [1, 2] },
       room,
     );
-    assert(response && response.selectedCards && response.selectedCards.length === 2, 'luoying should take all club cards');
+    assert(
+      response && response.selectedCards && response.selectedCards.length === 2,
+      'luoying should take all club cards',
+    );
   });
 
   // chongzhen: don't prey friendly targets.
@@ -423,7 +844,10 @@ for (const name of CHARACTER_AI_SKILLS) {
     friendHand.push(slashCard.Id);
     enemyHand.push(jinkCard.Id, jinkCard.Id, jinkCard.Id);
     const response = trigger.skillTrigger(room, ai, skill);
-    assert(response && response.toIds && response.toIds.length === 2, 'dimeng should exchange when friend has fewer cards');
+    assert(
+      response && response.toIds && response.toIds.length === 2,
+      'dimeng should exchange when friend has fewer cards',
+    );
     friendHand.length = 0;
     friendHand.push.apply(friendHand, savedFriend);
     enemyHand.length = 0;
@@ -434,7 +858,10 @@ for (const name of CHARACTER_AI_SKILLS) {
   verify('mingce', (trigger, skill) => {
     const response = trigger.skillTrigger(room, ai, skill);
     assert(
-      response && response.cardIds && response.cardIds.length === 1 && !ai.getCardIds(PlayerCardsArea.EquipArea).includes(response.cardIds[0]),
+      response &&
+        response.cardIds &&
+        response.cardIds.length === 1 &&
+        !ai.getCardIds(PlayerCardsArea.EquipArea).includes(response.cardIds[0]),
       'mingce should give a hand card instead of an equipped card',
     );
   });
@@ -460,14 +887,19 @@ for (const name of CHARACTER_AI_SKILLS) {
     assert(!trigger.skillTrigger(room, ai, skill, phaseEvent('ai', 1)), 'yinghun should skip when lost hp is 1');
     ai.Hp = 2;
     const response = trigger.skillTrigger(room, ai, skill, phaseEvent('ai', 1));
-    assert(response && response.toIds && response.toIds.length === 1, 'yinghun should invoke when lost hp is at least 2');
+    assert(
+      response && response.toIds && response.toIds.length === 1,
+      'yinghun should invoke when lost hp is at least 2',
+    );
     ai.Hp = originalHp;
   });
 
   // bingzheng: don't give a card back to an enemy target.
   verify('bingzheng', (trigger, skill) => {
     enemy.getCardIds(PlayerCardsArea.HandArea).length = 0;
-    for (let i = 0; i < 4; i++) enemy.getCardIds(PlayerCardsArea.HandArea).push(jinkCard.Id);
+    for (let i = 0; i < 4; i++) {
+      enemy.getCardIds(PlayerCardsArea.HandArea).push(jinkCard.Id);
+    }
     enemy.Hp = 3;
     const response = trigger.skillTrigger(room, ai, skill, phaseEvent('ai', 5));
     assert(response && response.toIds && response.toIds.length === 1, 'bingzheng should pick a target');
@@ -476,7 +908,10 @@ for (const name of CHARACTER_AI_SKILLS) {
         { toId: 'ai', cardAmount: 1, triggeredBySkills: ['bingzheng'] },
         room,
       );
-      assert(cardResponse && cardResponse.selectedCards && cardResponse.selectedCards.length === 0, 'bingzheng should not return a card to an enemy');
+      assert(
+        cardResponse && cardResponse.selectedCards && cardResponse.selectedCards.length === 0,
+        'bingzheng should not return a card to an enemy',
+      );
     }
   });
 
@@ -485,6 +920,274 @@ for (const name of CHARACTER_AI_SKILLS) {
     const response = trigger.skillTrigger(room, ai, skill);
     assert(response && response.toIds && response.toIds.length === 1, 'xianzhou should pick a friendly target');
   });
+
+  // Decision checks for the second batch of character AIs.
+  // fenli: only skip the discard phase; never skip draw or play phases.
+  verify('fenli', (trigger, skill) => {
+    assert(
+      !trigger.skillTrigger(room, ai, skill, phaseChangeEvent('ai', PlayerPhase.DrawCardStage)),
+      'fenli should not skip draw phase',
+    );
+    assert(
+      !trigger.skillTrigger(room, ai, skill, phaseChangeEvent('ai', PlayerPhase.PlayCardStage)),
+      'fenli should not skip play phase',
+    );
+    assert(
+      !!trigger.skillTrigger(room, ai, skill, phaseChangeEvent('ai', PlayerPhase.DropCardStage)),
+      'fenli should skip discard phase when offered',
+    );
+  });
+
+  // bihuo: only offer the limited skill to friendly or self recovery.
+  verify('bihuo', (trigger, skill) => {
+    const friendlyDying = EventPacker.createIdentifierEvent(GameEventIdentifiers.PlayerDyingEvent, {
+      dying: 'friend',
+    });
+    const enemyDying = EventPacker.createIdentifierEvent(GameEventIdentifiers.PlayerDyingEvent, {
+      dying: 'enemy',
+    });
+    assert(!!trigger.skillTrigger(room, ai, skill, friendlyDying), 'bihuo should trigger for a dying friend');
+    assert(!trigger.skillTrigger(room, ai, skill, enemyDying), 'bihuo should not trigger for a dying enemy');
+  });
+
+  // jiuyuan: only redirect the peach while healthy enough to spare it.
+  verify('jiuyuan', (trigger, skill) => {
+    const originalHp = ai.Hp;
+    ai.Hp = 4;
+    const healthy = trigger.onAskForChoosingOptionsEvent({ toId: 'ai', options: ['yes', 'no'] }, room);
+    assert(healthy && healthy.selectedOption === 'yes', 'jiuyuan should accept while healthy');
+    ai.Hp = 1;
+    const dying = trigger.onAskForChoosingOptionsEvent({ toId: 'ai', options: ['yes', 'no'] }, room);
+    assert(dying && dying.selectedOption === 'no', 'jiuyuan should decline at 1 hp');
+    ai.Hp = originalHp;
+  });
+
+  // guixin: only turn over when already face-down or when low on cards/hp.
+  verify('guixin', (trigger, skill) => {
+    const originalHp = ai.Hp;
+    ai.Hp = 4;
+    assert(!trigger.skillTrigger(room, ai, skill, damageEvent('enemy', 'ai')), 'guixin should skip while healthy');
+    ai.Hp = 2;
+    assert(!!trigger.skillTrigger(room, ai, skill, damageEvent('enemy', 'ai')), 'guixin should invoke when low hp');
+    ai.Hp = originalHp;
+  });
+
+  // duorui: abort an empty/low-value equipment section and steal a preferred skill.
+  verify('duorui', (trigger, skill) => {
+    const originalEquips = ai.getCardIds(PlayerCardsArea.EquipArea).slice();
+    ai.getCardIds(PlayerCardsArea.EquipArea).length = 0;
+    const section = trigger.onAskForChoosingOptionsEvent(
+      { toId: 'ai', options: ['weapon section', 'shield section', 'precious'] },
+      room,
+    );
+    assert(section && section.selectedOption === 'precious', 'duorui should abort the lowest-impact empty section');
+    ai.getCardIds(PlayerCardsArea.EquipArea).push.apply(ai.getCardIds(PlayerCardsArea.EquipArea), originalEquips);
+    const fakeSkill = trigger.onAskForChoosingOptionsEvent(
+      { toId: 'ai', options: ['dummy_skill', 'zhiheng', 'longdan'] },
+      room,
+    );
+    assert(fakeSkill && fakeSkill.selectedOption === 'zhiheng', 'duorui should steal a high-value skill');
+  });
+
+  // huashen: select at most the requested characters and prefer strong/display options.
+  verify('huashen', (trigger, skill) => {
+    const chosen = trigger.onAskForChoosingCharacterEvent({ toId: 'ai', amount: 2, characterIds: [1, 2, 3] }, room);
+    assert(
+      chosen && chosen.chosenCharacterIds && chosen.chosenCharacterIds.length === 2,
+      'huashen should respect the requested character count',
+    );
+    const option = trigger.onAskForChoosingOptionsEvent({ toId: 'ai', options: ['option-two', 'option-one'] }, room);
+    assert(option && option.selectedOption === 'option-one', 'huashen should switch disguise by default');
+    const skillOption = trigger.onAskForChoosingOptionsEvent(
+      { toId: 'ai', options: ['dummy_skill', 'luoshen', 'zhiheng'] },
+      room,
+    );
+    assert(skillOption && skillOption.selectedOption === 'zhiheng', 'huashen should prefer strong skills');
+  });
+
+  // zongxuan: give tricks to friends and only put a low-value card on top of the draw pile.
+  verify('zongxuan', (trigger, skill) => {
+    const playerChoice = trigger.onAskForChoosingPlayerEvent(
+      { toId: 'ai', players: ['friend', 'enemy'], requiredAmount: 1 },
+      room,
+    );
+    assert(
+      playerChoice && playerChoice.selectedPlayers && playerChoice.selectedPlayers[0] === 'friend',
+      'zongxuan should give the trick to a friend',
+    );
+    const place = trigger.onAskForPlaceCardsInDileEvent(
+      { toId: 'ai', cardIds: [slashCard.Id, jinkCard.Id, blackTrickCard.Id], top: 3, bottom: 3 },
+      room,
+    );
+    assert(
+      place && place.top && place.top.length === 2 && place.bottom && place.bottom.length === 1,
+      'zongxuan should keep most cards in drop stack and move one card to draw stack top',
+    );
+  });
+
+  // shenduan: target enemies with the converted supply shortage.
+  verify('shenduan', (trigger, skill) => {
+    const choice = trigger.onAskForChoosingPlayerEvent(
+      { toId: 'ai', players: ['friend', 'enemy'], requiredAmount: 1 },
+      room,
+    );
+    assert(choice && choice.selectedPlayers && choice.selectedPlayers[0] === 'enemy', 'shenduan should target enemies');
+    const cardChoice = handleAskForChoosingCardFallback(
+      { toId: 'ai', cardIds: [slashCard.Id, jinkCard.Id], amount: 1, customTitle: 'shenduan: please choose one' },
+      room,
+    );
+    assert(
+      cardChoice && cardChoice.selectedCards && cardChoice.selectedCards.length === 1,
+      'shenduan should pick one valid card to convert',
+    );
+  });
+
+  // enyuan: give away the cheapest hand card when asked.
+  verify('enyuan', (trigger, skill) => {
+    const response = trigger.onAskForCardEvent({ toId: 'ai', cardAmount: 1, triggeredBySkills: ['enyuan'] }, room);
+    assert(
+      response &&
+        response.selectedCards &&
+        response.selectedCards.length === 1 &&
+        ai.getCardIds(PlayerCardsArea.HandArea).includes(response.selectedCards[0]),
+      'enyuan should give a hand card',
+    );
+  });
+
+  // fenglve: prioritize judge-area cards and cheap cards when losing a pindian.
+  verify('fenglve', (trigger, skill) => {
+    const response = trigger.onAskForChoosingCardWithConditionsEvent(
+      {
+        toId: 'friend',
+        amount: 2,
+        triggeredBySkills: ['fenglve'],
+        customCardFields: {
+          [PlayerCardsArea.HandArea]: [slashCard.Id],
+          [PlayerCardsArea.EquipArea]: [],
+          [PlayerCardsArea.JudgeArea]: [blackTrickCard.Id],
+        },
+      },
+      room,
+    );
+    assert(
+      response && response.selectedCards && response.selectedCards.includes(blackTrickCard.Id),
+      'fenglve should prefer giving away judge-area cards',
+    );
+  });
+
+  // bazhan/weimeng: choose options sensibly and take as many hidden hand cards as allowed.
+  verify('bazhan', (trigger, skill) => {
+    const option = trigger.onAskForChoosingOptionsEvent(
+      { toId: 'ai', options: ['cancel', 'bazhan:recover', 'bazhan:resume'] },
+      room,
+    );
+    assert(option && option.selectedOption === 'bazhan:recover', 'bazhan should choose recover when offered');
+    const cardsChoice = trigger.onAskForChoosingCardWithConditionsEvent(
+      { toId: 'ai', amount: [1, 2], triggeredBySkills: ['bazhan'], customCardFields: { 0: 3 } },
+      room,
+    );
+    assert(
+      cardsChoice && cardsChoice.selectedCardsIndex && cardsChoice.selectedCardsIndex.length === 2,
+      'bazhan should take up to two cards when possible',
+    );
+  });
+
+  verify('weimeng', (trigger, skill) => {
+    const response = trigger.onAskForChoosingCardWithConditionsEvent(
+      { toId: 'ai', amount: [1, 4], triggeredBySkills: ['weimeng'], customCardFields: { 0: 3 } },
+      room,
+    );
+    assert(
+      response && response.selectedCardsIndex && response.selectedCardsIndex.length === 3,
+      'weimeng should take min(hp, target hand count) cards',
+    );
+  });
+
+  // jianzhan: pick a higher-hp enemy and a lower-hp enemy when a slash transfer is possible.
+  verify('jianzhan', (trigger, skill) => {
+    const originalHp = enemy2.Hp;
+    enemy.Hp = 4;
+    enemy2.Hp = 3;
+    const response = trigger.skillTrigger(room, ai, skill);
+    assert(
+      response && response.toIds && response.toIds.length === 2,
+      'jianzhan should choose two targets when a lower-hp enemy is available',
+    );
+    enemy2.Hp = originalHp;
+  });
+
+  // Generic fallback handlers for skills without triggeredBySkills on their choice events.
+  (function fallbacks() {
+    const dinghan = handleAskForChoosingOptionsFallback(
+      {
+        toId: 'ai',
+        options: ['guohechaiqiao', 'lebusishu', 'shunshouqianyang'],
+        conversation: 'dinghan: please choose a dinghan option',
+      },
+      room,
+    );
+    assert(dinghan && dinghan.selectedOption === 'guohechaiqiao', 'dinghan should pick a high-threat trick');
+    state.flags['ai:dinghan'] = ['guohechaiqiao'];
+    const dinghan2 = handleAskForChoosingOptionsFallback(
+      {
+        toId: 'ai',
+        options: ['guohechaiqiao', 'lebusishu', 'shunshouqianyang'],
+        conversation: 'dinghan: please choose a dinghan option',
+      },
+      room,
+    );
+    assert(dinghan2 && dinghan2.selectedOption !== 'guohechaiqiao', 'dinghan should not re-record a known trick');
+    delete state.flags['ai:dinghan'];
+
+    const originalEquips = ai.getCardIds(PlayerCardsArea.EquipArea).slice();
+    ai.getCardIds(PlayerCardsArea.EquipArea).length = 0;
+    const jueyan = handleAskForChoosingOptionsFallback(
+      {
+        toId: 'ai',
+        options: ['weapon section', 'shield section', 'ride section', 'precious'],
+        conversation: 'jueyan: please choose and abort an equip section',
+      },
+      room,
+    );
+    assert(jueyan && jueyan.selectedOption === 'shield section', 'jueyan should prefer the shield section reward');
+    ai.getCardIds(PlayerCardsArea.EquipArea).push.apply(ai.getCardIds(PlayerCardsArea.EquipArea), originalEquips);
+
+    const pingjian = handleAskForChoosingOptionsFallback(
+      {
+        toId: 'ai',
+        options: ['dummy_skill', 'zhiheng', 'longdan'],
+        conversation: 'pingjian: please choose pingjian options',
+      },
+      room,
+    );
+    assert(pingjian && pingjian.selectedOption === 'zhiheng', 'pingjian should pick a preferred skill');
+
+    const hongju = handleAskForChoosingCardFallback(
+      {
+        toId: 'ai',
+        amount: 2,
+        customTitle: 'hongju: please choose 2 cards to be new Rong',
+        customCardFields: { zhengrong: [slashCard.Id, jinkCard.Id], 0: [blackTrickCard.Id] },
+      },
+      room,
+    );
+    assert(hongju && hongju.selectedCards && hongju.selectedCards.length === 2, 'hongju should pick two cards');
+
+    const zongxuan = handleAskForChoosingCardFallback(
+      { toId: 'ai', cardIds: [slashCard.Id, blackTrickCard.Id], amount: 1, customTitle: 'zongxuan: choose one' },
+      room,
+    );
+    assert(zongxuan && zongxuan.selectedCards && zongxuan.selectedCards.length === 1, 'zongxuan should pick a trick');
+
+    const zenhui = handleAskForChoosingCardAvailableTargetEvent(
+      { user: 'ai', cardId: slashCard.Id, exclude: ['enemy'], conversation: 'zenhui: choose a target' },
+      room,
+    );
+    assert(
+      zenhui && zenhui.selectedPlayers && zenhui.selectedPlayers[0] === 'enemy2',
+      'zenhui should add another enemy target',
+    );
+  })();
 })();
 
 if (failures.length > 0) {

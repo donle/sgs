@@ -1,3 +1,4 @@
+import { ZongXuanSkillTrigger } from 'core/ai/skills/characters/yijiang2013/zongxuan';
 import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,8 +8,9 @@ import { AllStage, CardMoveStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(ZongXuanSkillTrigger)
 @CommonSkill({ name: 'zongxuan', description: 'zongxuan_description' })
 export class ZongXuan extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.MoveCardEvent>, stage?: AllStage) {

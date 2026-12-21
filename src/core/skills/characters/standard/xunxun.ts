@@ -1,9 +1,11 @@
+import { XunXunSkillTrigger } from 'core/ai/skills/characters/standard/xunxun';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(XunXunSkillTrigger)
 @CommonSkill({ name: 'xunxun', description: 'xunxun_description' })
 export class XunXun extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PhaseStageChangeEvent>, stage?: AllStage) {

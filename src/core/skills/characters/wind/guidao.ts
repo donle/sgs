@@ -1,3 +1,4 @@
+import { GuiDaoSkillTrigger } from 'core/ai/skills/characters/wind/guidao';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -5,9 +6,10 @@ import { AllStage, JudgeEffectStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, FilterSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, FilterSkill, TriggerSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(GuiDaoSkillTrigger)
 @CommonSkill({ name: 'guidao', description: 'guidao_description' })
 export class GuiDao extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.JudgeEvent>, stage?: AllStage) {

@@ -1,11 +1,13 @@
+import { XueYiSkillTrigger } from 'core/ai/skills/characters/fire/xueyi';
 import { CharacterNationality } from 'core/characters/character';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, GameStartStage, PhaseChangeStage, PlayerPhase } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { MarkEnum } from 'core/shares/types/mark_list';
-import { CommonSkill, LordSkill, RulesBreakerSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, LordSkill, RulesBreakerSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(XueYiSkillTrigger)
 @LordSkill
 @CommonSkill({ name: 'xueyi', description: 'xueyi_description' })
 export class XueYi extends TriggerSkill {

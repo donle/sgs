@@ -1,3 +1,4 @@
+import { DingHanSkillTrigger } from 'core/ai/skills/characters/god/dinghan';
 import { CardType } from 'core/cards/card';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -8,9 +9,10 @@ import { Room } from 'core/room/room';
 import { AimGroupUtil } from 'core/shares/libs/utils/aim_group';
 import { QiZhengXiangShengSkill } from 'core/skills/cards/character_skills/qizhengxiangsheng';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(DingHanSkillTrigger)
 @CommonSkill({ name: 'dinghan', description: 'dinghan_description' })
 export class DingHan extends TriggerSkill {
   public isTriggerable(

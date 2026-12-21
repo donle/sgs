@@ -1,3 +1,4 @@
+import { ZhongYongSkillTrigger } from 'core/ai/skills/characters/yijiang2014/zhongyong';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -8,9 +9,10 @@ import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TargetGroupUtil } from 'core/shares/libs/utils/target_group';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ZhongYongSkillTrigger)
 @CommonSkill({ name: 'zhongyong', description: 'zhongyong_description' })
 export class ZhongYong extends TriggerSkill {
   public isAutoTrigger(): boolean {

@@ -1,3 +1,4 @@
+import { YanZhuSkillTrigger, YanZhuEXSkillTrigger } from 'core/ai/skills/characters/yijiang2015/yanzhu';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -8,9 +9,10 @@ import { Room } from 'core/room/room';
 import { XingXue, XingXueEX } from 'core/skills';
 import { ActiveSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(YanZhuSkillTrigger)
 @CommonSkill({ name: 'yanzhu', description: 'yanzhu_description' })
 export class YanZhu extends ActiveSkill {
   public get RelatedSkills(): string[] {
@@ -159,6 +161,7 @@ export class YanZhuDebuff extends TriggerSkill implements OnDefineReleaseTiming 
   }
 }
 
+@AI(YanZhuEXSkillTrigger)
 @CommonSkill({ name: 'yanzhu_ex', description: 'yanzhu_ex_description' })
 export class YanZhuEX extends YanZhu {
   public get GeneralName() {

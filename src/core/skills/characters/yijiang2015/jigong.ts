@@ -1,3 +1,4 @@
+import { JiGongSkillTrigger } from 'core/ai/skills/characters/yijiang2015/jigong';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import {
@@ -12,9 +13,10 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { OnDefineReleaseTiming, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(JiGongSkillTrigger)
 @CommonSkill({ name: 'jigong', description: 'jigong_description' })
 export class JiGong extends TriggerSkill {
   public static readonly JiGongNum = 'jigong_num';

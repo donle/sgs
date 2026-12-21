@@ -997,7 +997,7 @@ export function handleAskForCardEvent(
         return false;
       }
     });
-    const equipCard = usableCards.find(card => Sanguosha.getCardById(card).is(3));
+    const equipCard = usableCards.find(card => Sanguosha.getCardById(card).is(CardType.Equip));
     const selected = equipCard !== undefined ? equipCard : chooseCheapestCards(room, usableCards, 1)[0];
     return {
       fromId: content.toId,
@@ -1062,12 +1062,31 @@ export function handleAskForChoosingCardWithConditionsEvent(
   content: ServerEventFinder<GameEventIdentifiers.AskForChoosingCardWithConditionsEvent>,
   room: Room,
 ): ClientEventFinder<GameEventIdentifiers.AskForChoosingCardWithConditionsEvent> | undefined {
+  const customCardFields = content.customCardFields || {};
+  if (hasTriggeredSkill(content, 'fenglve')) {
+    const amount = (content as any).amount;
+    const maxAmount = Array.isArray(amount) ? amount[0] : amount || 2;
+    const judgeCards = (customCardFields[PlayerCardsArea.JudgeArea] as CardId[] | undefined) || [];
+    const otherCards = Object.entries(customCardFields).reduce<CardId[]>((cards, [key, value]) => {
+      if (Number(key) === PlayerCardsArea.JudgeArea || !(value instanceof Array)) {
+        return cards;
+      }
+      return cards.concat(value);
+    }, []);
+    const selected = [
+      ...judgeCards.slice(0, maxAmount),
+      ...chooseCheapestCards(room, otherCards, Math.max(0, maxAmount - judgeCards.length)),
+    ].slice(0, maxAmount);
+    return {
+      fromId: content.toId,
+      selectedCards: selected,
+    } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardWithConditionsEvent>;
+  }
   if (!hasTriggeredSkill(content, 'poxi')) {
     return undefined;
   }
   const ai = room.CurrentPlayer;
   const handCards = ai.getCardIds(PlayerCardsArea.HandArea).filter(card => room.canDropCard(ai.Id, card));
-  const customCardFields = content.customCardFields || {};
   const myField = findCardListField(customCardFields, ai.getCardIds(PlayerCardsArea.HandArea));
   const enemyField = findOpponentCardListField(customCardFields, ai.getCardIds(PlayerCardsArea.HandArea));
 
@@ -1287,7 +1306,223 @@ export function handleAskForChoosingOptionsFallback(
       selectedOption: option,
     };
   }
+  const text = JSON.stringify(content.conversation || '');
+  const select = (selectedOption: string | undefined) =>
+    selectedOption !== undefined
+      ? ({
+          fromId: content.toId,
+          selectedOption,
+        } as ClientEventFinder<GameEventIdentifiers.AskForChoosingOptionsEvent>)
+      : undefined;
+
+  if (/dinghan/i.test(text)) {
+    const existing = (() => {
+      try {
+        return room.getFlag<string[]>(content.toId, 'dinghan') || [];
+      } catch {
+        return [] as string[];
+      }
+    })();
+    const trickPreferences = [
+      'guohechaiqiao',
+      'shunshouqianyang',
+      'lebusishu',
+      'bingliangcunduan',
+      'juedou',
+      'huogong',
+      'nanmanruqing',
+      'wanjianqifa',
+      'tiesuolianhuan',
+      'jiedaosharen',
+      'wuxie',
+    ];
+    for (const keyword of trickPreferences) {
+      const option = options.find(candidate => {
+        const lower = String(candidate).toLowerCase();
+        return lower.includes(keyword) && !existing.includes(candidate);
+      });
+      if (option !== undefined) {
+        return select(option);
+      }
+    }
+    return select(options.find(option => !existing.includes(option)) || options[0]);
+  }
+
+  if (/jueyan/i.test(text)) {
+    const player = (() => {
+      try {
+        return room.getPlayerById(content.toId);
+      } catch {
+        return undefined;
+      }
+    })();
+    const emptyScore = (section: string): number => {
+      if (/shield/i.test(section)) {
+        return 1;
+      }
+      if (/precious/i.test(section)) {
+        return 2;
+      }
+      if (/weapon/i.test(section)) {
+        return 3;
+      }
+      if (/ride/i.test(section)) {
+        return 4;
+      }
+      return 10;
+    };
+    const sectionType = (section: string): CardType | undefined => {
+      if (/shield/i.test(section)) {
+        return CardType.Shield;
+      }
+      if (/precious/i.test(section)) {
+        return CardType.Precious;
+      }
+      if (/weapon/i.test(section)) {
+        return CardType.Weapon;
+      }
+      if (/offense/i.test(section)) {
+        return CardType.OffenseRide;
+      }
+      if (/defense/i.test(section)) {
+        return CardType.DefenseRide;
+      }
+      return undefined;
+    };
+    const scored = options
+      .map(option => {
+        const type = sectionType(String(option));
+        let equipped: CardId | undefined;
+        if (player && type !== undefined) {
+          try {
+            equipped = player.getEquipment(type);
+          } catch {
+            equipped = undefined;
+          }
+        }
+        const score =
+          equipped !== undefined ? 100 + AiLibrary.getCardValueofCard(equipped).value : emptyScore(String(option));
+        return { option, score };
+      })
+      .sort((a, b) => a.score - b.score);
+    return select(scored[0]?.option || options[0]);
+  }
+
+  if (/pingjian/i.test(text)) {
+    const preferences = [
+      'zhenlie',
+      'lihun',
+      'zhiheng',
+      'rende',
+      'fanjian',
+      'guose',
+      'tuxi',
+      'luoshen',
+      'luoying',
+      'jizhi',
+      'jianxiong',
+      'fankui',
+      'ganglie',
+      'jieming',
+      'fangzhu',
+      'yiji',
+      'jieyin',
+      'qingnang',
+      'lijian',
+      'qiangxi',
+      'quhu',
+      'tianyi',
+      'mengjin',
+      'xuanfeng',
+      'qingguo',
+      'longdan',
+      'wusheng',
+      'dimeng',
+      'mingce',
+      'xianzhen',
+      'juece',
+      'mieji',
+      'shenxing',
+      'jijie',
+      'gongxin',
+      'qixi',
+      'qice',
+      'jujian',
+      'yuce',
+      'wangxi',
+      'guixin',
+      'huituo',
+      'yaoming',
+      'jilei',
+      'chouce',
+      'mou_jieyue',
+      'chengxiang',
+      'jiuyuan',
+      'buqu',
+      'zaiqi',
+      'yinghun',
+    ];
+    const preferred = preferences.find(skillName => options.includes(skillName));
+    return select(preferred || options[0]);
+  }
+
   return undefined;
+}
+
+export function handleAskForChoosingCardAvailableTargetEvent(
+  content: ServerEventFinder<GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent>,
+  room: Room,
+): ClientEventFinder<GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent> | undefined {
+  const event = content as any;
+  if (!event.user || event.cardId === undefined) {
+    return undefined;
+  }
+  const user = (() => {
+    try {
+      return room.getPlayerById(event.user);
+    } catch {
+      return undefined;
+    }
+  })();
+  if (!user) {
+    return undefined;
+  }
+  const excluded = new Set<PlayerId>(event.exclude || []);
+  const cardSkill = (() => {
+    try {
+      return Sanguosha.getCardById(event.cardId).Skill as any;
+    } catch {
+      return undefined;
+    }
+  })();
+  const isValidTarget = (player: Player) => {
+    if (player.Dead || excluded.has(player.Id)) {
+      return false;
+    }
+    try {
+      if (!room.isAvailableTarget(event.cardId, user.Id, player.Id)) {
+        return false;
+      }
+      if (
+        cardSkill &&
+        typeof cardSkill.isCardAvailableTarget === 'function' &&
+        !cardSkill.isCardAvailableTarget(user.Id, room, player.Id, [], [], event.cardId)
+      ) {
+        return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const target = AiLibrary.sortEnemiesByRole(room, user).find(isValidTarget);
+  if (!target) {
+    return undefined;
+  }
+  return {
+    fromId: user.Id,
+    selectedPlayers: [target.Id],
+  } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent>;
 }
 
 export function handleAskForChoosingCardFallback(
@@ -1295,15 +1530,56 @@ export function handleAskForChoosingCardFallback(
   room: Room,
 ): ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent> | undefined {
   const cardIds = (content as any).cardIds;
+  const customCardFields = (content as any).customCardFields as { [field: string]: CardId[] | number } | undefined;
+  const title = String((content as any).customTitle || (content as any).conversation || '');
+  const amount = (content as any).amount || 1;
+  if (/hongju/i.test(title) && customCardFields) {
+    const allCards = Object.values(customCardFields).reduce<CardId[]>(
+      (cards, value) => (value instanceof Array ? cards.concat(value) : cards),
+      [],
+    );
+    const selected = sortCardsByValue([...new Set(allCards)], room).slice(0, amount);
+    return {
+      fromId: content.toId,
+      selectedCards: selected,
+    } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent>;
+  }
   if (!(cardIds instanceof Array) || cardIds.length === 0) {
     return undefined;
   }
-  const title = String((content as any).customTitle || (content as any).conversation || '');
   if (title.includes('qieting')) {
     const sorted = sortCardsByValue([...cardIds], room).reverse();
     return {
       fromId: content.toId,
       selectedCards: [sorted[0]],
+    } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent>;
+  }
+  if (/shenduan/i.test(title)) {
+    const enoughCards = sortCardsByValue([...cardIds], room).slice(0, amount);
+    return {
+      fromId: content.toId,
+      selectedCards: enoughCards.length > 0 ? [enoughCards[0]] : [],
+    } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent>;
+  }
+  if (/zongxuan/i.test(title)) {
+    const owner = (() => {
+      try {
+        return room.getPlayerById(content.toId);
+      } catch {
+        return undefined;
+      }
+    })();
+    const friend = owner ? AiLibrary.sortFriendsFromWeakToStrong(room, owner).find(player => !player.Dead) : undefined;
+    if (!friend) {
+      return {
+        fromId: content.toId,
+        selectedCards: [],
+      } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent>;
+    }
+    const sorted = sortCardsByValue([...cardIds], room).reverse();
+    return {
+      fromId: content.toId,
+      selectedCards: sorted.length > 0 ? [sorted[0]] : [],
     } as ClientEventFinder<GameEventIdentifiers.AskForChoosingCardEvent>;
   }
   return undefined;

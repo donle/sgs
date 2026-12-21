@@ -1,3 +1,4 @@
+import { XuShenSkillTrigger } from 'core/ai/skills/characters/limited/xushen';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { Sanguosha } from 'core/game/engine';
@@ -7,9 +8,10 @@ import { PlayerId, PlayerRole } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { GameMode } from 'core/shares/types/room_props';
 import { OnDefineReleaseTiming, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, LimitSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, LimitSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(XuShenSkillTrigger)
 @LimitSkill({ name: 'xushen', description: 'xushen_description' })
 export class XuShen extends TriggerSkill {
   public get RelatedSkills(): string[] {

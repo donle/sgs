@@ -1,3 +1,4 @@
+import { ZhenLiangSkillTrigger } from 'core/ai/skills/characters/shadow/zhenliang';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -6,10 +7,19 @@ import { AllStage, CardResponseStage, CardUseStage } from 'core/game/stage_proce
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill, ShadowSkill, SwitchSkill, SwitchSkillState, TriggerSkill } from 'core/skills/skill';
+import {
+  AI,
+  ActiveSkill,
+  CommonSkill,
+  ShadowSkill,
+  SwitchSkill,
+  SwitchSkillState,
+  TriggerSkill,
+} from 'core/skills/skill';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 import { MingRen } from './mingren';
 
+@AI(ZhenLiangSkillTrigger)
 @SwitchSkill()
 @CommonSkill({ name: 'zhenliang', description: 'zhenliang_description' })
 export class ZhenLiang extends ActiveSkill {

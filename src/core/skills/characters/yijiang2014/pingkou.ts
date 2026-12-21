@@ -1,3 +1,4 @@
+import { PingKouSkillTrigger } from 'core/ai/skills/characters/yijiang2014/pingkou';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { DamageType } from 'core/game/game_props';
@@ -6,9 +7,10 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(PingKouSkillTrigger)
 @CommonSkill({ name: 'pingkou', description: 'pingkou_description' })
 export class PingKou extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PhaseChangeEvent>, stage?: AllStage): boolean {

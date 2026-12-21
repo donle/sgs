@@ -1,3 +1,4 @@
+import { PoXiSkillTrigger } from 'core/ai/skills/characters/god/poxi';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { PlayerPhase } from 'core/game/stage_processor';
@@ -7,8 +8,9 @@ import { Room } from 'core/room/room';
 import { Algorithm } from 'core/shares/libs/algorithm';
 import { System } from 'core/shares/libs/system';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(PoXiSkillTrigger)
 @CommonSkill({ name: 'poxi', description: 'poxi_description' })
 export class PoXi extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

@@ -1,3 +1,4 @@
+import { ShenSuSkillTrigger } from 'core/ai/skills/characters/wind/shensu';
 import { CardType, VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -7,8 +8,9 @@ import { AllStage, PhaseChangeStage, PlayerPhase } from 'core/game/stage_process
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(ShenSuSkillTrigger)
 @CommonSkill({ name: 'shensu', description: 'shensu_description' })
 export class ShenSu extends TriggerSkill {
   public get RelatedCharacters(): string[] {

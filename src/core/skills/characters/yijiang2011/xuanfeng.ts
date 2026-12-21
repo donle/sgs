@@ -1,3 +1,4 @@
+import { XuanFengSkillTrigger } from 'core/ai/skills/characters/yijiang2011/xuanfeng';
 import { CardChoosingOptions } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -14,9 +15,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Precondition } from 'core/shares/libs/precondition/precondition';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(XuanFengSkillTrigger)
 @CommonSkill({ name: 'xuanfeng', description: 'xuanfeng_description' })
 export class XuanFeng extends TriggerSkill {
   public isTriggerable(

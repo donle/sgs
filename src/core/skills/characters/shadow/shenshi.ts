@@ -1,3 +1,4 @@
+import { ShenShiSkillTrigger } from 'core/ai/skills/characters/shadow/shenshi';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -6,11 +7,12 @@ import { AllStage, DamageEffectStage, PhaseChangeStage, PlayerPhase } from 'core
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill, SwitchSkillState, TriggerSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill, SwitchSkillState, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { PersistentSkill, ShadowSkill, SwitchSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ShenShiSkillTrigger)
 @SwitchSkill()
 @CommonSkill({ name: 'shenshi', description: 'shenshi_description' })
 export class ShenShi extends ActiveSkill {

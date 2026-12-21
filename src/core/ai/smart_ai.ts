@@ -15,8 +15,10 @@ import { ActiveSkillTriggerClass } from './skills/base/active_skill_trigger';
 import { TriggerSkillTriggerClass } from './skills/base/trigger_skill_trigger';
 import { ViewAsSkillTriggerClass } from './skills/base/view_as_skill_trigger';
 import {
+  handleAskForChoosingCardAvailableTargetEvent,
   handleAskForChoosingCardFallback,
   handleAskForChoosingOptionsFallback,
+  handleAskForChoosingPlayerEvent,
 } from './skills/generic/choice_handlers';
 
 export class SmartAI extends PlayerAI {
@@ -576,6 +578,10 @@ export class SmartAI extends PlayerAI {
       }
     }
 
+    const fallback = handleAskForChoosingPlayerEvent(content as any, room);
+    if (fallback) {
+      return fallback as any;
+    }
     const { requiredAmount, players, toId } = content;
     const amount = requiredAmount instanceof Array ? requiredAmount[0] : requiredAmount;
     const choosePlayer: ClientEventFinder<T> = {
@@ -632,6 +638,27 @@ export class SmartAI extends PlayerAI {
 
     return chooseCharacter;
   }
+  protected onAskForChoosingCardAvailableTargetEvent<
+    T extends GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent,
+  >(content: ServerEventFinder<T>, room: Room) {
+    for (const skillName of (content as any).triggeredBySkills || []) {
+      const skill = Sanguosha.getSkillBySkillName(skillName);
+      const aiSkill = skill.tryToCallAiTrigger();
+
+      const response = aiSkill?.onAskForChoosingCardAvailableTargetEvent?.(content, room);
+      if (response) {
+        return response;
+      }
+    }
+    const fallback = handleAskForChoosingCardAvailableTargetEvent(content as any, room);
+    if (fallback) {
+      return fallback as any;
+    }
+    return {
+      fromId: (content as any).user,
+    } as ClientEventFinder<T>;
+  }
+
   protected onAskForChoosingCardFromPlayerEvent<T extends GameEventIdentifiers.AskForChoosingCardFromPlayerEvent>(
     content: ServerEventFinder<T>,
     room: Room,

@@ -1,9 +1,11 @@
+import { TiShenSkillTrigger } from 'core/ai/skills/characters/standard/tishen';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { LimitSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, LimitSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(TiShenSkillTrigger)
 @LimitSkill({ name: 'tishen', description: 'tishen_description' })
 export class TiShen extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PhaseStageChangeEvent>, stage?: AllStage) {

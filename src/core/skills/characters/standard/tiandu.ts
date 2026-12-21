@@ -1,9 +1,11 @@
+import { TianDuSkillTrigger } from 'core/ai/skills/characters/standard/tiandu';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, JudgeEffectStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(TianDuSkillTrigger)
 @CommonSkill({ name: 'tiandu', description: 'tiandu_description' })
 export class TianDu extends TriggerSkill {
   public get RelatedCharacters() {

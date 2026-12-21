@@ -1,3 +1,4 @@
+import { XueZhaoSkillTrigger } from 'core/ai/skills/characters/biographies/xuezhao';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -8,9 +9,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, OnDefineReleaseTiming, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(XueZhaoSkillTrigger)
 @CommonSkill({ name: 'xuezhao', description: 'xuezhao_description' })
 export class XueZhao extends ActiveSkill {
   public static readonly XueZhaoTargets = 'xuezhao_targets';

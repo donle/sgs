@@ -1,3 +1,4 @@
+import { JingCeSkillTrigger } from 'core/ai/skills/characters/yijiang2013/jingce';
 import { CardType } from 'core/cards/card';
 import { CardSuit } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -13,9 +14,10 @@ import {
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, OnDefineReleaseTiming, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, OnDefineReleaseTiming, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(JingCeSkillTrigger)
 @CommonSkill({ name: 'jingce', description: 'jingce_description' })
 export class JingCe extends TriggerSkill {
   public static readonly JingCeSuits: string = 'jingce_suits';

@@ -1,10 +1,12 @@
+import { NiePanSkillTrigger } from 'core/ai/skills/characters/fire/niepan';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, PlayerDyingStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { LimitSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, LimitSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(NiePanSkillTrigger)
 @LimitSkill({ name: 'niepan', description: 'niepan_description' })
 export class NiePan extends TriggerSkill {
   public get RelatedSkills(): string[] {

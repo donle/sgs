@@ -1,3 +1,4 @@
+import { ZuoDingSkillTrigger } from 'core/ai/skills/characters/yijiang2015/zuoding';
 import { CardSuit } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -7,8 +8,9 @@ import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { AimGroupUtil } from 'core/shares/libs/utils/aim_group';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(ZuoDingSkillTrigger)
 @CommonSkill({ name: 'zuoding', description: 'zuoding_description' })
 export class ZuoDing extends TriggerSkill {
   public isAutoTrigger(): boolean {

@@ -1,3 +1,4 @@
+import { XiongLuanSkillTrigger } from 'core/ai/skills/characters/thunder/xiongluan';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,6 +8,7 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import {
+  AI,
   ActiveSkill,
   CommonSkill,
   FilterSkill,
@@ -18,6 +20,7 @@ import {
   TriggerSkill,
 } from 'core/skills/skill';
 
+@AI(XiongLuanSkillTrigger)
 @LimitSkill({ name: 'xiongluan', description: 'xiongluan_description' })
 export class XiongLuan extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

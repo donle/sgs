@@ -1,3 +1,4 @@
+import { LiHuoSkillTrigger } from 'core/ai/skills/characters/yijiang2012/lihuo';
 import { VirtualCard } from 'core/cards/card';
 import { FireSlash } from 'core/cards/legion_fight/fire_slash';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -8,11 +9,12 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TargetGroupUtil } from 'core/shares/libs/utils/target_group';
-import { CommonSkill, PersistentSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 import { ChunLao } from './chunlao';
 
+@AI(LiHuoSkillTrigger)
 @CommonSkill({ name: 'lihuo', description: 'lihuo_description' })
 export class LiHuo extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.CardUseEvent>, stage?: AllStage): boolean {

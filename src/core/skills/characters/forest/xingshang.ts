@@ -1,11 +1,13 @@
+import { XingShangSkillTrigger } from 'core/ai/skills/characters/forest/xingshang';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, PlayerDiedStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(XingShangSkillTrigger)
 @CommonSkill({ name: 'xingshang', description: 'xingshang_description' })
 export class XingShang extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PlayerDiedEvent>, stage?: AllStage) {

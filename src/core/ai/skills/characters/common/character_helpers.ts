@@ -15,6 +15,7 @@ import { Sanguosha } from 'core/game/engine';
 import type { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import type { Room } from 'core/room/room';
+import { JudgeMatcher, JudgeMatcherEnum } from 'core/shares/libs/judge_matchers';
 import type { ActiveSkill, TriggerSkill } from 'core/skills/skill';
 
 export abstract class CharacterActiveSkillTrigger extends GenericActiveSkillTrigger {
@@ -63,6 +64,41 @@ export function isFriendly(room: Room, ai: Player, playerOrId: Player | PlayerId
   } catch {
     return false;
   }
+}
+
+export function isEnemy(room: Room, ai: Player, playerOrId: Player | PlayerId): boolean {
+  try {
+    const player = typeof playerOrId === 'string' ? room.getPlayerById(playerOrId) : playerOrId;
+    return player.Id !== ai.Id && !AiLibrary.areTheyFriendly(ai, player, room.Info.gameMode);
+  } catch {
+    return false;
+  }
+}
+
+export function findOption(options: string[] = [], ...keywords: string[]): string | undefined {
+  const normalized = keywords.map(keyword => keyword.toLowerCase());
+  return options.find(option => {
+    const text = String(option).toLowerCase();
+    return normalized.every(keyword => text.includes(keyword));
+  });
+}
+
+export function pickPreferredOption(options: string[] = [], preferences: string[] = []): string | undefined {
+  for (const preferred of preferences) {
+    const option = options.find(candidate => String(candidate) === preferred);
+    if (option !== undefined) {
+      return option;
+    }
+  }
+  return undefined;
+}
+
+export function getMaxCardPoint(player: Player): number {
+  return getHandCards(player).reduce<number>((max, cardId) => Math.max(max, getCardPoint(cardId)), 0);
+}
+
+export function pickLowValueDropCards(room: Room, player: Player, count = 1): CardId[] {
+  return getLowestValueCards(room, getDropableCards(room, player), count);
 }
 
 export function getCardName(cardId: CardId): string {
@@ -288,4 +324,101 @@ export function buildParamsFromSelection(
     return undefined;
   }
   return params;
+}
+
+function isJudgeTrueGoodForTarget(matcher: JudgeMatcherEnum): boolean {
+  switch (matcher) {
+    case JudgeMatcherEnum.BaGuaZhen:
+    case JudgeMatcherEnum.BaoNve:
+    case JudgeMatcherEnum.LuoShen:
+    case JudgeMatcherEnum.HuJi:
+    case JudgeMatcherEnum.DuLie:
+    case JudgeMatcherEnum.QingXi:
+    case JudgeMatcherEnum.ZhuiLie:
+      return true;
+    default:
+      return false;
+  }
+}
+
+export function pickJudgeReplacementCard(
+  room: Room,
+  ai: Player,
+  skill: TriggerSkill,
+  onEvent?: ServerEventFinder<GameEventIdentifiers>,
+): CardId | undefined {
+  if (!onEvent) {
+    return undefined;
+  }
+  const judgeEvent = onEvent as any;
+  const targetId = judgeEvent.toId;
+  const matcher = judgeEvent.judgeMatcherEnum;
+  const judgeCardId = judgeEvent.judgeCardId;
+  if (!targetId || matcher === undefined || judgeCardId === undefined || judgeCardId < 0) {
+    return undefined;
+  }
+  try {
+    const target = room.getPlayerById(targetId);
+    const targetFriendly = target.Id === ai.Id || isFriendly(room, ai, target.Id);
+    const trueGood = isJudgeTrueGoodForTarget(matcher);
+    const currentResult = JudgeMatcher.onJudge(matcher, Sanguosha.getCardById(judgeCardId));
+    const wantGood = targetFriendly;
+    if ((currentResult === trueGood) === wantGood) {
+      return undefined;
+    }
+    const candidates = sortCardsByValue(
+      getPlayerAreaCards(ai, [PlayerCardsArea.HandArea, PlayerCardsArea.EquipArea]),
+      room,
+    );
+    for (const cardId of candidates) {
+      if (!isCardAvailableForSkillSafe(room, ai, skill, cardId)) {
+        continue;
+      }
+      try {
+        const result = JudgeMatcher.onJudge(matcher, Sanguosha.getCardById(cardId));
+        if ((result === trueGood) === wantGood) {
+          return cardId;
+        }
+      } catch {
+        // ignore invalid card
+      }
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function getPlayerAreaCards(player: Player, areas: PlayerCardsArea[]): CardId[] {
+  const cards: CardId[] = [];
+  for (const area of areas) {
+    try {
+      cards.push(...player.getCardIds(area));
+    } catch {
+      // ignore invalid area
+    }
+  }
+  return cards;
+}
+
+function isCardAvailableForSkillSafe(room: Room, ai: Player, skill: TriggerSkill, cardId: CardId): boolean {
+  try {
+    return skill.isAvailableCard(ai.Id, room, cardId, [], [], undefined);
+  } catch {
+    return false;
+  }
+}
+
+export function skillUseFromCards(
+  ai: Player,
+  skill: TriggerSkill,
+  cardIds: CardId[] = [],
+  toIds: PlayerId[] = [],
+): ClientEventFinder<GameEventIdentifiers.AskForSkillUseEvent> {
+  return {
+    fromId: ai.Id,
+    invoke: skill.Name,
+    cardIds: cardIds.length > 0 ? cardIds : undefined,
+    toIds: toIds.length > 0 ? toIds : undefined,
+  } as ClientEventFinder<GameEventIdentifiers.AskForSkillUseEvent>;
 }

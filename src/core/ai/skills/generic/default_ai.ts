@@ -16,6 +16,7 @@ import {
   handleAskForCardEvent,
   handleAskForCardResponseEvent,
   handleAskForCardUseEvent,
+  handleAskForChoosingCardAvailableTargetEvent,
   handleAskForChoosingCardEvent,
   handleAskForChoosingCardFromPlayerEvent,
   handleAskForChoosingCardWithConditionsEvent,
@@ -207,6 +208,13 @@ export class GenericActiveSkillTrigger extends ActiveSkillTriggerClass<ActiveSki
     return handleAskForChoosingCardFromPlayerEvent(content as any, room) as any;
   }
 
+  onAskForChoosingCardAvailableTargetEvent<T extends GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent>(
+    content: ServerEventFinder<T>,
+    room: Room,
+  ): ClientEventFinder<T> | undefined {
+    return handleAskForChoosingCardAvailableTargetEvent(content as any, room) as any;
+  }
+
   onAskForPlaceCardsInDileEvent<T extends GameEventIdentifiers.AskForPlaceCardsInDileEvent>(
     content: ServerEventFinder<T>,
     room: Room,
@@ -307,6 +315,13 @@ export class GenericTriggerSkillTrigger extends TriggerSkillTriggerClass<Trigger
     room: Room,
   ): ClientEventFinder<T> | undefined {
     return handleAskForChoosingCardFromPlayerEvent(content as any, room) as any;
+  }
+
+  onAskForChoosingCardAvailableTargetEvent<T extends GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent>(
+    content: ServerEventFinder<T>,
+    room: Room,
+  ): ClientEventFinder<T> | undefined {
+    return handleAskForChoosingCardAvailableTargetEvent(content as any, room) as any;
   }
 
   onAskForPlaceCardsInDileEvent<T extends GameEventIdentifiers.AskForPlaceCardsInDileEvent>(

@@ -1,3 +1,4 @@
+import { ZaiQiSkillTrigger } from 'core/ai/skills/characters/forest/zaiqi';
 import { CardMoveArea, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { Sanguosha } from 'core/game/engine';
@@ -5,9 +6,10 @@ import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/st
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ZaiQiSkillTrigger)
 @CommonSkill({ name: 'zaiqi', description: 'zaiqi_description' })
 export class ZaiQi extends TriggerSkill {
   public isTriggerable(

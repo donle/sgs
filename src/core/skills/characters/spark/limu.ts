@@ -1,3 +1,4 @@
+import { LiMuSkillTrigger } from 'core/ai/skills/characters/spark/limu';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
@@ -8,8 +9,9 @@ import { INFINITE_DISTANCE, INFINITE_TRIGGERING_TIMES } from 'core/game/game_pro
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill, RulesBreakerSkill, ShadowSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill, RulesBreakerSkill, ShadowSkill } from 'core/skills/skill';
 
+@AI(LiMuSkillTrigger)
 @CommonSkill({ name: 'limu', description: 'limu_description' })
 export class LiMu extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

@@ -1,3 +1,4 @@
+import { QianXunSkillTrigger } from 'core/ai/skills/characters/standard/qianxun';
 import { CardType } from 'core/cards/card';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -5,10 +6,11 @@ import { AllStage, CardEffectStage, PhaseChangeStage, PlayerPhase } from 'core/g
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QianXunSkillTrigger)
 @CommonSkill({ name: 'qianxun', description: 'qianxun_description' })
 export class QianXun extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.CardEffectEvent>, stage?: AllStage) {

@@ -1,13 +1,15 @@
+import { BaiJiaSkillTrigger } from 'core/ai/skills/characters/sp/baijia';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { MarkEnum } from 'core/shares/types/mark_list';
 import { TriggerSkill } from 'core/skills/skill';
-import { AwakeningSkill } from 'core/skills/skill_wrappers';
+import { AI, AwakeningSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 import { GuJu } from './guju';
 
+@AI(BaiJiaSkillTrigger)
 @AwakeningSkill({ name: 'baijia', description: 'baijia_description' })
 export class BaiJia extends TriggerSkill {
   public get RelatedSkills(): string[] {

@@ -1,3 +1,4 @@
+import { YanYuSkillTrigger } from 'core/ai/skills/characters/yijiang2015/yanyu';
 import { CardId } from 'core/cards/libs/card_props';
 import { CharacterGender } from 'core/characters/character';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -8,9 +9,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(YanYuSkillTrigger)
 @CommonSkill({ name: 'yanyu', description: 'yanyu_description' })
 export class YanYu extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

@@ -1,10 +1,12 @@
+import { QinXueSkillTrigger } from 'core/ai/skills/characters/standard/qinxue';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { AwakeningSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, AwakeningSkill, TriggerSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QinXueSkillTrigger)
 @AwakeningSkill({ name: 'qinxue', description: 'qinxue_description' })
 export class QinXue extends TriggerSkill {
   public get RelatedSkills(): string[] {

@@ -1,13 +1,15 @@
+import { WanWeiSkillTrigger } from 'core/ai/skills/characters/wisdom/wanwei';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PlayerDyingStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CircleSkill, CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CircleSkill, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { ShadowSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(WanWeiSkillTrigger)
 @CircleSkill
 @CommonSkill({ name: 'wanwei', description: 'wanwei_description' })
 export class WanWei extends ActiveSkill {
