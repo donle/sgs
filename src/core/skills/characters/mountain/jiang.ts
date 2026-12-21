@@ -1,10 +1,12 @@
+import { JiAngSkillTrigger } from 'core/ai/skills/characters/mountain/jiang';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
 import { AimStage, AllStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(JiAngSkillTrigger)
 @CommonSkill({ name: 'jiang', description: 'jiang_description' })
 export class JiAng extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.AimEvent>, stage?: AllStage) {

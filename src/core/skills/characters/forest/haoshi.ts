@@ -1,3 +1,4 @@
+import { HaoShiSkillTrigger } from 'core/ai/skills/characters/forest/haoshi';
 import { CardId } from 'core/cards/libs/card_props';
 import {
   CardDrawReason,
@@ -16,9 +17,10 @@ import {
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(HaoShiSkillTrigger)
 @CommonSkill({ name: 'haoshi', description: 'haoshi_description' })
 export class HaoShi extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.DrawCardEvent>, stage?: AllStage) {

@@ -1,3 +1,4 @@
+import { ZhiQiAiSkillTrigger } from 'core/ai/skills/characters/wisdom/zhi_qiai';
 import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,9 +8,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Precondition } from 'core/shares/libs/precondition/precondition';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ZhiQiAiSkillTrigger)
 @CommonSkill({ name: 'zhi_qiai', description: 'zhi_qiai_description' })
 export class ZhiQiAi extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

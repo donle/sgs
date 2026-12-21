@@ -1,3 +1,4 @@
+import { WanLanSkillTrigger } from 'core/ai/skills/characters/mobile/wanlan';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { DamageType } from 'core/game/game_props';
@@ -7,9 +8,10 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, LimitSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, LimitSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(WanLanSkillTrigger)
 @LimitSkill({ name: 'wanlan', description: 'wanlan_description' })
 export class WanLan extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers>, stage?: AllStage): boolean {

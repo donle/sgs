@@ -1,3 +1,4 @@
+import { BoTuSkillTrigger } from 'core/ai/skills/characters/standard/botu';
 import { CardSuit } from 'core/cards/libs/card_props';
 import { CardMoveArea, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -5,8 +6,9 @@ import { Sanguosha } from 'core/game/engine';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { CircleSkill, CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CircleSkill, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(BoTuSkillTrigger)
 @CircleSkill
 @CommonSkill({ name: 'botu', description: 'botu_description' })
 export class BoTu extends TriggerSkill {

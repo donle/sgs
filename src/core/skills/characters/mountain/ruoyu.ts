@@ -1,11 +1,13 @@
+import { RuoYuSkillTrigger } from 'core/ai/skills/characters/mountain/ruoyu';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { AwakeningSkill, LordSkill } from 'core/skills/skill_wrappers';
+import { AI, AwakeningSkill, LordSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(RuoYuSkillTrigger)
 @LordSkill
 @AwakeningSkill({ name: 'ruoyu', description: 'ruoyu_description' })
 export class RuoYu extends TriggerSkill {

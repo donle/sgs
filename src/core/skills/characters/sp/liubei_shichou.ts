@@ -1,3 +1,4 @@
+import { SPLiuBeiShiChouSkillTrigger } from 'core/ai/skills/characters/sp/liubei_shichou';
 import { CardId } from 'core/cards/libs/card_props';
 import { CharacterNationality } from 'core/characters/character';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,8 +8,9 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CompulsorySkill, LimitSkill, LordSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CompulsorySkill, LimitSkill, LordSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(SPLiuBeiShiChouSkillTrigger)
 @LordSkill
 @LimitSkill({ name: 'liubei_shichou', description: 'liubei_shichou_description' })
 export class SPLiuBeiShiChou extends TriggerSkill {

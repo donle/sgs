@@ -1,11 +1,13 @@
+import { BiHuoSkillTrigger } from 'core/ai/skills/characters/mobile/bihuo';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, CircleStartStage, PlayerDyingStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, LimitSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, LimitSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(BiHuoSkillTrigger)
 @LimitSkill({ name: 'bihuo', description: 'bihuo_description' })
 export class BiHuo extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers>, stage?: AllStage): boolean {

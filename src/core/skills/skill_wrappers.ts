@@ -1,4 +1,5 @@
 import { BaseSkillTrigger } from 'core/ai/skills/base/base_trigger';
+import { createDefaultAiTrigger, isDefaultGenericAiTrigger } from 'core/ai/skills/generic/default_ai';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
@@ -28,6 +29,13 @@ function onCalculatingSkillUsageWrapper(
 
     constructor() {
       super();
+
+      if (!(this as any).ai) {
+        const defaultAi = createDefaultAiTrigger(this);
+        if (defaultAi) {
+          (this as any).ai = defaultAi;
+        }
+      }
 
       if (this.skillType === SkillType.Awaken || this.skillType === SkillType.Limit) {
         this.isRefreshAt = () => false;
@@ -75,6 +83,9 @@ function skillPropertyWrapper(
       if (options.sideEffectSkill !== undefined) {
         this.sideEffectSkill = options.sideEffectSkill;
         this.skillName = '~' + this.skillName;
+        if (options.sideEffectSkill && isDefaultGenericAiTrigger(this.ai)) {
+          this.ai = undefined;
+        }
       }
       if (options.persistentSkill !== undefined) {
         this.persistentSkill = options.persistentSkill;

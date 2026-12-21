@@ -1,3 +1,4 @@
+import { GuoLunSkillTrigger } from 'core/ai/skills/characters/spark/guolun';
 import { CardChoosingOptions, CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -6,9 +7,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(GuoLunSkillTrigger)
 @CommonSkill({ name: 'guolun', description: 'guolun_description' })
 export class GuoLun extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

@@ -1,3 +1,4 @@
+import { DuLiangSkillTrigger } from 'core/ai/skills/characters/yuan6/duliang';
 import { CardType } from 'core/cards/card';
 import { CardChoosingOptions, CardId } from 'core/cards/libs/card_props';
 import {
@@ -13,9 +14,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(DuLiangSkillTrigger)
 @CommonSkill({ name: 'duliang', description: 'duliang_description' })
 export class DuLiang extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

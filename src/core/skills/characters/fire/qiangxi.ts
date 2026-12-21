@@ -1,3 +1,4 @@
+import { QiangXiSkillTrigger } from 'core/ai/skills/characters/fire/qiangxi';
 import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -6,8 +7,9 @@ import { DamageType } from 'core/game/game_props';
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(QiangXiSkillTrigger)
 @CommonSkill({ name: 'qiangxi', description: 'qiangxi_description' })
 export class QiangXi extends ActiveSkill {
   public static readonly exUse = 'QiangXi_ExUse';

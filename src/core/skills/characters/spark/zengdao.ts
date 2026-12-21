@@ -1,3 +1,4 @@
+import { ZengDaoSkillTrigger } from 'core/ai/skills/characters/spark/zengdao';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -5,11 +6,12 @@ import { AllStage, DamageEffectStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, LimitSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, LimitSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ZengDaoSkillTrigger)
 @LimitSkill({ name: 'zengdao', description: 'zengdao_description' })
 export class ZengDao extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

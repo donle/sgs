@@ -62,6 +62,11 @@ export class BaseSkillTrigger {
     room: Room,
   ): ClientEventFinder<T> | undefined;
 
+  onAskForChoosingCardAvailableTargetEvent?<T extends GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent>(
+    content: ServerEventFinder<T>,
+    room: Room,
+  ): ClientEventFinder<T> | undefined;
+
   onAskForPlaceCardsInDileEvent?<T extends GameEventIdentifiers.AskForPlaceCardsInDileEvent>(
     content: ServerEventFinder<T>,
     room: Room,

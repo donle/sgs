@@ -1,3 +1,4 @@
+import { YiJiSkillTrigger } from 'core/ai/skills/characters/standard/yiji';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -5,8 +6,9 @@ import { AllStage, CardMoveStage, DamageEffectStage, DrawCardStage } from 'core/
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(YiJiSkillTrigger)
 @CommonSkill({ name: 'yiji', description: 'yiji_description' })
 export class YiJi extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.DamageEvent>, stage?: AllStage) {

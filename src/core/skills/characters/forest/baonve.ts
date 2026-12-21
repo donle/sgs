@@ -1,3 +1,4 @@
+import { BaoNveSkillTrigger } from 'core/ai/skills/characters/forest/baonve';
 import { CharacterNationality } from 'core/characters/character';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -6,9 +7,10 @@ import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { JudgeMatcher, JudgeMatcherEnum } from 'core/shares/libs/judge_matchers';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, LordSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, LordSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(BaoNveSkillTrigger)
 @LordSkill
 @CommonSkill({ name: 'baonve', description: 'baonve_description' })
 export class BaoNve extends TriggerSkill {

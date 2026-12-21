@@ -1,3 +1,4 @@
+import { HongYiSkillTrigger } from 'core/ai/skills/characters/mobile/hongyi';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -8,8 +9,9 @@ import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(HongYiSkillTrigger)
 @CommonSkill({ name: 'hongyi', description: 'hongyi_description' })
 export class HongYi extends ActiveSkill {
   public static readonly Targets = 'hongyi_targets';

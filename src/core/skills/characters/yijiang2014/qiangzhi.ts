@@ -1,3 +1,4 @@
+import { QiangZhiSkillTrigger } from 'core/ai/skills/characters/yijiang2014/qiangzhi';
 import { CardType } from 'core/cards/card';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -16,9 +17,10 @@ import { Room } from 'core/room/room';
 import { Functional } from 'core/shares/libs/functional';
 import { TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QiangZhiSkillTrigger)
 @CommonSkill({ name: 'qiangzhi', description: 'qiangzhi_description' })
 export class QiangZhi extends TriggerSkill {
   public isTriggerable(

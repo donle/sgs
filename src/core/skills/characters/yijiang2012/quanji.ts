@@ -1,3 +1,4 @@
+import { QuanJiSkillTrigger } from 'core/ai/skills/characters/yijiang2012/quanji';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -5,9 +6,10 @@ import { AllStage, DamageEffectStage, PhaseStageChangeStage, PlayerPhaseStages }
 import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, RulesBreakerSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, RulesBreakerSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QuanJiSkillTrigger)
 @CommonSkill({ name: 'quanji', description: 'quanji_description' })
 export class QuanJi extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers>, stage?: AllStage): boolean {

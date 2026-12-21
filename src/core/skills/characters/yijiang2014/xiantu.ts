@@ -1,3 +1,4 @@
+import { XianTuSkillTrigger } from 'core/ai/skills/characters/yijiang2014/xiantu';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import {
@@ -12,9 +13,10 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(XianTuSkillTrigger)
 @CommonSkill({ name: 'xiantu', description: 'xiantu_description' })
 export class XianTu extends TriggerSkill {
   public isTriggerable(

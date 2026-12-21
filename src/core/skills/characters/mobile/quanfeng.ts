@@ -1,13 +1,15 @@
+import { QuanFengSkillTrigger } from 'core/ai/skills/characters/mobile/quanfeng';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, PlayerDiedStage, PlayerDyingStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { LimitSkill } from 'core/skills/skill_wrappers';
+import { AI, LimitSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 import { HongYi } from './hongyi';
 
+@AI(QuanFengSkillTrigger)
 @LimitSkill({ name: 'quanfeng', description: 'quanfeng_description' })
 export class QuanFeng extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers>, stage?: AllStage): boolean {

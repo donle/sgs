@@ -1,3 +1,4 @@
+import { QiaoShuoSkillTrigger } from 'core/ai/skills/characters/yijiang2013/qiaoshuo';
 import { CardType } from 'core/cards/card';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -10,9 +11,10 @@ import { TargetGroupUtil } from 'core/shares/libs/utils/target_group';
 import { ExtralCardSkillProperty } from 'core/skills/cards/interface/extral_property';
 import { ActiveSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QiaoShuoSkillTrigger)
 @CommonSkill({ name: 'qiaoshuo', description: 'qiaoshuo_description' })
 export class QiaoShuo extends ActiveSkill {
   public static readonly WIN: string = 'qiaoshuo_win';

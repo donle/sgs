@@ -1,3 +1,4 @@
+import { WuLieSkillTrigger } from 'core/ai/skills/characters/forest/wulie';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, DamageEffectStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
@@ -6,9 +7,10 @@ import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { MarkEnum } from 'core/shares/types/mark_list';
 import { TriggerSkill } from 'core/skills/skill';
-import { CompulsorySkill, LimitSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CompulsorySkill, LimitSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(WuLieSkillTrigger)
 @LimitSkill({ name: 'wulie', description: 'wulie_description' })
 export class WuLie extends TriggerSkill {
   public isTriggerable(

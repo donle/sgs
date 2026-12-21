@@ -1,3 +1,4 @@
+import { DuoRuiSkillTrigger } from 'core/ai/skills/characters/god/duorui';
 import { CharacterEquipSections } from 'core/characters/character';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -6,6 +7,7 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import {
+  AI,
   CommonSkill,
   PersistentSkill,
   ShadowSkill,
@@ -17,6 +19,7 @@ import {
 import { OnDefineReleaseTiming, SkillLifeCycle } from 'core/skills/skill_hooks';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(DuoRuiSkillTrigger)
 @CommonSkill({ name: 'duorui', description: 'duorui_description' })
 export class DuoRui extends TriggerSkill implements OnDefineReleaseTiming {
   public static readonly DuoRuiTarget = 'duorui_target';

@@ -60,6 +60,9 @@ export abstract class PlayerAI {
   protected abstract onAskForChoosingCardFromPlayerEvent<
     T extends GameEventIdentifiers.AskForChoosingCardFromPlayerEvent,
   >(content: ServerEventFinder<T>, room: Room): ClientEventFinder<T>;
+  protected abstract onAskForChoosingCardAvailableTargetEvent<
+    T extends GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent,
+  >(content: ServerEventFinder<T>, room: Room): ClientEventFinder<T>;
   protected abstract onAskForPlaceCardsInDileEvent<T extends GameEventIdentifiers.AskForPlaceCardsInDileEvent>(
     content: ServerEventFinder<T>,
     room: Room,
@@ -114,6 +117,9 @@ export abstract class PlayerAI {
       }
       case GameEventIdentifiers.AskForChoosingCardFromPlayerEvent: {
         return this.onAskForChoosingCardFromPlayerEvent(content as any, room);
+      }
+      case GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent: {
+        return this.onAskForChoosingCardAvailableTargetEvent(content as any, room);
       }
       case GameEventIdentifiers.AskForPlaceCardsInDileEvent: {
         return this.onAskForPlaceCardsInDileEvent(content as any, room);

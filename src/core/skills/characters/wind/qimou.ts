@@ -1,3 +1,4 @@
+import { QiMouSkillTrigger } from 'core/ai/skills/characters/wind/qimou';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,10 +8,11 @@ import { AllStage, PhaseChangeStage, PlayerPhase } from 'core/game/stage_process
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, LimitSkill, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, LimitSkill, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(QiMouSkillTrigger)
 @LimitSkill({ name: 'qimou', description: 'qimou_description' })
 export class QiMou extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

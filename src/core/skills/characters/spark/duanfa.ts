@@ -1,3 +1,4 @@
+import { DuanFaSkillTrigger } from 'core/ai/skills/characters/spark/duanfa';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -7,8 +8,9 @@ import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(DuanFaSkillTrigger)
 @CommonSkill({ name: 'duanfa', description: 'duanfa_description' })
 export class DuanFa extends ActiveSkill implements OnDefineReleaseTiming {
   public async whenObtainingSkill(room: Room, player: Player) {

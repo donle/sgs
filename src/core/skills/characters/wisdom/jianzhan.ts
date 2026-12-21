@@ -1,3 +1,4 @@
+import { JianZhanSkillTrigger } from 'core/ai/skills/characters/wisdom/jianzhan';
 import { VirtualCard } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { Slash } from 'core/cards/standard/slash';
@@ -6,9 +7,10 @@ import { EventPacker } from 'core/event/event_packer';
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(JianZhanSkillTrigger)
 @CommonSkill({ name: 'jianzhan', description: 'jianzhan_description' })
 export class JianZhan extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

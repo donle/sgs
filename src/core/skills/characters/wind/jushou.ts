@@ -1,3 +1,4 @@
+import { JuShouSkillTrigger } from 'core/ai/skills/characters/wind/jushou';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -6,9 +7,10 @@ import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/st
 import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(JuShouSkillTrigger)
 @CommonSkill({ name: 'jushou', description: 'jushou_description' })
 export class JuShou extends TriggerSkill {
   public isTriggerable(

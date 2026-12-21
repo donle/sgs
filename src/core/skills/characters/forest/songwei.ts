@@ -1,3 +1,4 @@
+import { SongWeiSkillTrigger } from 'core/ai/skills/characters/forest/songwei';
 import { CharacterNationality } from 'core/characters/character';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -5,9 +6,10 @@ import { AllStage, JudgeEffectStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, LordSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, LordSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(SongWeiSkillTrigger)
 @LordSkill
 @CommonSkill({ name: 'songwei', description: 'songwei_description' })
 export class SongWei extends TriggerSkill {

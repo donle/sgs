@@ -1,3 +1,4 @@
+import { DanLaoSkillTrigger } from 'core/ai/skills/characters/sp/danlao';
 import { CardType } from 'core/cards/card';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -6,9 +7,10 @@ import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { AimGroupUtil } from 'core/shares/libs/utils/aim_group';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(DanLaoSkillTrigger)
 @CommonSkill({ name: 'danlao', description: 'danlao_description' })
 export class DanLao extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.AimEvent>, stage?: AllStage) {

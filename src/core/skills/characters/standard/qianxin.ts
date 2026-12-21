@@ -1,11 +1,13 @@
+import { QianXinSkillTrigger } from 'core/ai/skills/characters/standard/qianxin';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, DamageEffectStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { AwakeningSkill } from 'core/skills/skill_wrappers';
+import { AI, AwakeningSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QianXinSkillTrigger)
 @AwakeningSkill({ name: 'qianxin', description: 'qianxin_description' })
 export class QianXin extends TriggerSkill {
   public get RelatedSkills(): string[] {

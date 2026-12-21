@@ -1,3 +1,4 @@
+import { LieRenSkillTrigger } from 'core/ai/skills/characters/forest/lieren';
 import { CardChoosingOptions } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { MoveCardEventInfos } from 'core/event/event.server';
@@ -6,8 +7,9 @@ import { AimStage, AllStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(LieRenSkillTrigger)
 @CommonSkill({ name: 'lieren', description: 'lieren_description' })
 export class LieRen extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.AimEvent>, stage?: AllStage) {

@@ -1,3 +1,4 @@
+import { ChengLveSkillTrigger } from 'core/ai/skills/characters/shadow/chenglve';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -15,9 +16,10 @@ import {
   SwitchSkillState,
   TriggerSkill,
 } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill, SwitchSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill, SwitchSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ChengLveSkillTrigger)
 @SwitchSkill()
 @CommonSkill({ name: 'chenglve', description: 'chenglve_description' })
 export class ChengLve extends ActiveSkill {

@@ -1,3 +1,4 @@
+import { YangWeiSkillTrigger } from 'core/ai/skills/characters/strategem/yangwei';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -16,8 +17,9 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, OnDefineReleaseTiming, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(YangWeiSkillTrigger)
 @CommonSkill({ name: 'yangwei', description: 'yangwei_description' })
 export class YangWei extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

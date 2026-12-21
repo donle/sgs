@@ -1,3 +1,4 @@
+import { CuiJianSkillTrigger } from 'core/ai/skills/characters/decade/cuijian';
 import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,9 +8,10 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Algorithm } from 'core/shares/libs/algorithm';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(CuiJianSkillTrigger)
 @CommonSkill({ name: 'cuijian', description: 'cuijian_description' })
 export class CuiJian extends ActiveSkill {
   private readonly CuiJianNames = ['cuijian', 'cuijian_I', 'cuijian_II', 'cuijian_EX'];

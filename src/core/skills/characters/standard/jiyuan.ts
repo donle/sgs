@@ -1,11 +1,13 @@
+import { JiYuanSkillTrigger } from 'core/ai/skills/characters/standard/jiyuan';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, CardMoveStage, PlayerDyingStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(JiYuanSkillTrigger)
 @CommonSkill({ name: 'jiyuan', description: 'jiyuan_description' })
 export class JiYuan extends TriggerSkill {
   public isTriggerable(

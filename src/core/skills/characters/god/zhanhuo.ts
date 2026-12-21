@@ -1,11 +1,13 @@
+import { ZhanHuoSkillTrigger } from 'core/ai/skills/characters/god/zhanhuo';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { DamageType } from 'core/game/game_props';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { MarkEnum } from 'core/shares/types/mark_list';
-import { ActiveSkill, LimitSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, LimitSkill } from 'core/skills/skill';
 
+@AI(ZhanHuoSkillTrigger)
 @LimitSkill({ name: 'zhanhuo', description: 'zhanhuo_description' })
 export class ZhanHuo extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

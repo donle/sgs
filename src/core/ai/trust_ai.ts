@@ -291,6 +291,14 @@ export class TrustAI extends PlayerAI {
 
     return chooseCharacter;
   }
+  protected onAskForChoosingCardAvailableTargetEvent<
+    T extends GameEventIdentifiers.AskForChoosingCardAvailableTargetEvent,
+  >(content: ServerEventFinder<T>, room: Room) {
+    return {
+      fromId: (content as any).user,
+    } as ClientEventFinder<T>;
+  }
+
   protected onAskForChoosingCardFromPlayerEvent<T extends GameEventIdentifiers.AskForChoosingCardFromPlayerEvent>(
     content: ServerEventFinder<T>,
     room: Room,

@@ -1,3 +1,4 @@
+import { ZhiBaSkillTrigger } from 'core/ai/skills/characters/mountain/zhiba';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -6,11 +7,12 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { System } from 'core/shares/libs/system';
-import { ActiveSkill, CommonSkill, LordSkill, SideEffectSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill, LordSkill, SideEffectSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 import { HunZi } from './hunzi';
 
+@AI(ZhiBaSkillTrigger)
 @LordSkill
 @CommonSkill({ name: 'zhiba', description: 'zhiba_description' })
 export class ZhiBa extends TriggerSkill implements OnDefineReleaseTiming {

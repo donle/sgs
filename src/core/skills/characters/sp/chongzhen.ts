@@ -1,3 +1,4 @@
+import { ChongZhenSkillTrigger } from 'core/ai/skills/characters/sp/chongzhen';
 import { VirtualCard } from 'core/cards/card';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -7,9 +8,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TargetGroupUtil } from 'core/shares/libs/utils/target_group';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ChongZhenSkillTrigger)
 @CommonSkill({ name: 'chongzhen', description: 'chongzhen_description' })
 export class ChongZhen extends TriggerSkill {
   private static readonly LongDanName = ['std_longdan', 'longdan'];

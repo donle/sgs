@@ -1,11 +1,13 @@
+import { GodTianYiSkillTrigger } from 'core/ai/skills/characters/god/god_tianyi';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { AwakeningSkill } from 'core/skills/skill_wrappers';
+import { AI, AwakeningSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(GodTianYiSkillTrigger)
 @AwakeningSkill({ name: 'god_tianyi', description: 'god_tianyi_description' })
 export class GodTianYi extends TriggerSkill {
   public get RelatedSkills(): string[] {

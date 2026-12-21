@@ -1,3 +1,4 @@
+import { ShiFeiSkillTrigger } from 'core/ai/skills/characters/yijiang2015/shifei';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardChoosingOptions } from 'core/cards/libs/card_props';
@@ -7,9 +8,10 @@ import { EventPacker } from 'core/event/event_packer';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, FilterSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, FilterSkill, TriggerSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ShiFeiSkillTrigger)
 @CommonSkill({ name: 'shifei', description: 'shifei_description' })
 export class ShiFei extends TriggerSkill {
   public isTriggerable(

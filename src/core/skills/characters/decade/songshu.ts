@@ -1,11 +1,13 @@
+import { SongShuSkillTrigger } from 'core/ai/skills/characters/decade/songshu';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(SongShuSkillTrigger)
 @CommonSkill({ name: 'songshu', description: 'songshu_description' })
 export class SongShu extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

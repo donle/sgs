@@ -1,3 +1,4 @@
+import { XianSiSkillTrigger } from 'core/ai/skills/characters/yijiang2013/xiansi';
 import { Card, VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardChoosingOptions, CardId, CardSuit } from 'core/cards/libs/card_props';
@@ -19,8 +20,9 @@ import { System } from 'core/shares/libs/system';
 import { TargetGroupUtil } from 'core/shares/libs/utils/target_group';
 import { TriggerSkill, ViewAsSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill, SideEffectSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill, SideEffectSkill } from 'core/skills/skill_wrappers';
 
+@AI(XianSiSkillTrigger)
 @CommonSkill({ name: 'xiansi', description: 'xiansi_description' })
 export class XianSi extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PhaseStageChangeEvent>, stage?: AllStage) {

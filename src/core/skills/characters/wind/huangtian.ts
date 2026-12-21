@@ -1,3 +1,4 @@
+import { HuangTianSkillTrigger } from 'core/ai/skills/characters/wind/huangtian';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -7,10 +8,11 @@ import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { System } from 'core/shares/libs/system';
 import { ActiveSkill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, LordSkill, SideEffectSkill } from 'core/skills/skill';
+import { AI, CommonSkill, LordSkill, SideEffectSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(HuangTianSkillTrigger)
 @LordSkill
 @CommonSkill({ name: 'huangtian', description: 'huangtian_description' })
 export class HuangTian extends TriggerSkill implements OnDefineReleaseTiming {

@@ -1,3 +1,4 @@
+import { KuangFuSkillTrigger } from 'core/ai/skills/characters/decade/kuangfu';
 import { VirtualCard } from 'core/cards/card';
 import { CardChoosingOptions, CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -6,9 +7,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(KuangFuSkillTrigger)
 @CommonSkill({ name: 'kuangfu', description: 'kuangfu_description' })
 export class KuangFu extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

@@ -1,3 +1,4 @@
+import { DanShouSkillTrigger } from 'core/ai/skills/characters/yijiang2013/danshou';
 import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -10,9 +11,10 @@ import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TargetGroupUtil } from 'core/shares/libs/utils/target_group';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(DanShouSkillTrigger)
 @CommonSkill({ name: 'danshou', description: 'danshou_description' })
 export class DanShou extends TriggerSkill {
   public isRefreshAt(room: Room, owner: Player, stage: PlayerPhase): boolean {

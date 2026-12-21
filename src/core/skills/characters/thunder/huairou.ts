@@ -1,3 +1,4 @@
+import { HuaiRouSkillTrigger } from 'core/ai/skills/characters/thunder/huairou';
 import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -5,8 +6,9 @@ import { Sanguosha } from 'core/game/engine';
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(HuaiRouSkillTrigger)
 @CommonSkill({ name: 'huairou', description: 'huairou_description' })
 export class HuaiRou extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

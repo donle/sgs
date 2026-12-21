@@ -1,3 +1,4 @@
+import { HuaShenSkillTrigger } from 'core/ai/skills/characters/mountain/huashen';
 import { CharacterId } from 'core/characters/character';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -8,9 +9,10 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Precondition } from 'core/shares/libs/precondition/precondition';
 import { OnDefineReleaseTiming, SkillType, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(HuaShenSkillTrigger)
 @CommonSkill({ name: 'huashen', description: 'huashen_description' })
 export class HuaShen extends TriggerSkill implements OnDefineReleaseTiming {
   async whenDead(room: Room, owner: Player) {

@@ -1,3 +1,4 @@
+import { J3ZongShiSkillTrigger } from 'core/ai/skills/characters/yijiang2013/zongshi';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PinDianStage } from 'core/game/stage_processor';
@@ -5,8 +6,9 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(J3ZongShiSkillTrigger)
 @CommonSkill({ name: 'j3_zongshi', description: 'j3_zongshi_description' })
 export class J3ZongShi extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers>, stage: AllStage): boolean {

@@ -1,3 +1,4 @@
+import { ZhanYiSkillTrigger } from 'core/ai/skills/characters/mobile/zhanyi';
 import { CardType, VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -22,9 +23,10 @@ import { System } from 'core/shares/libs/system';
 import { AimGroupUtil } from 'core/shares/libs/utils/aim_group';
 import { ActiveSkill, TriggerSkill, ViewAsSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill, SideEffectSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill, SideEffectSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ZhanYiSkillTrigger)
 @CommonSkill({ name: 'zhanyi', description: 'zhanyi_description' })
 export class ZhanYi extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

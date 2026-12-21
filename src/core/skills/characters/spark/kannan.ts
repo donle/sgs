@@ -1,3 +1,4 @@
+import { KanNanSkillTrigger } from 'core/ai/skills/characters/spark/kannan';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -6,9 +7,10 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, OnDefineReleaseTiming, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(KanNanSkillTrigger)
 @CommonSkill({ name: 'kannan', description: 'kannan_description' })
 export class KanNan extends ActiveSkill {
   public static readonly KanNanDamage = 'kannan_damage';

@@ -1,3 +1,4 @@
+import { XianZhouSkillTrigger } from 'core/ai/skills/characters/yijiang2014/xianzhou';
 import { CardId } from 'core/cards/libs/card_props';
 import {
   CardMoveArea,
@@ -11,9 +12,10 @@ import { DamageType } from 'core/game/game_props';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, LimitSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, LimitSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(XianZhouSkillTrigger)
 @LimitSkill({ name: 'xianzhou', description: 'xianzhou_description' })
 export class XianZhou extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

@@ -1,3 +1,4 @@
+import { LuoYiSkillTrigger } from 'core/ai/skills/characters/standard/luoyi';
 import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import {
@@ -20,9 +21,10 @@ import {
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, CompulsorySkill, OnDefineReleaseTiming, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, CompulsorySkill, OnDefineReleaseTiming, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(LuoYiSkillTrigger)
 @CommonSkill({ name: 'luoyi', description: 'luoyi_description' })
 export class LuoYi extends TriggerSkill {
   public isAutoTrigger(): boolean {

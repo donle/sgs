@@ -1,12 +1,14 @@
+import { LianPoSkillTrigger } from 'core/ai/skills/characters/god/lianpo';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(LianPoSkillTrigger)
 @CommonSkill({ name: 'lianpo', description: 'lianpo_description' })
 export class LianPo extends TriggerSkill {
   public isTriggerable(

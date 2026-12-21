@@ -1,3 +1,4 @@
+import { DuoJiSkillTrigger } from 'core/ai/skills/characters/wisdom/duoji';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -8,10 +9,11 @@ import { AllStage, CardUseStage, PhaseChangeStage, PlayerPhase } from 'core/game
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(DuoJiSkillTrigger)
 @CommonSkill({ name: 'duoji', description: 'duoji_description' })
 export class DuoJi extends ActiveSkill implements OnDefineReleaseTiming {
   public async whenLosingSkill(room: Room, owner: Player) {

@@ -1,12 +1,14 @@
+import { XingXueSkillTrigger, XingXueEXSkillTrigger } from 'core/ai/skills/characters/yijiang2015/xingxue';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(XingXueSkillTrigger)
 @CommonSkill({ name: 'xingxue', description: 'xingxue_description' })
 export class XingXue extends TriggerSkill {
   public get RelatedSkills(): string[] {
@@ -99,6 +101,7 @@ export class XingXue extends TriggerSkill {
   }
 }
 
+@AI(XingXueEXSkillTrigger)
 @CommonSkill({ name: 'xingxue_ex', description: 'xingxue_ex_description' })
 export class XingXueEX extends XingXue {
   public canUse(

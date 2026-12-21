@@ -1,3 +1,4 @@
+import { PingJianSkillTrigger } from 'core/ai/skills/characters/biographies/pingjian';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -16,6 +17,7 @@ import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { FlagEnum } from 'core/shares/types/flag_list';
 import {
+  AI,
   ActiveSkill,
   CommonSkill,
   OnDefineReleaseTiming,
@@ -25,6 +27,7 @@ import {
 } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(PingJianSkillTrigger)
 @CommonSkill({ name: 'pingjian', description: 'pingjian_description' })
 export class PingJian extends ActiveSkill {
   public static readonly PingJianSkillPool: string[][] = [

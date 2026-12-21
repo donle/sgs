@@ -1,3 +1,4 @@
+import { SiDiSkillTrigger } from 'core/ai/skills/characters/yijiang2014/sidi';
 import { CardType, VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardColor, CardId, CardSuit } from 'core/cards/libs/card_props';
@@ -17,9 +18,10 @@ import { Room } from 'core/room/room';
 import { Functional } from 'core/shares/libs/functional';
 import { FilterSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(SiDiSkillTrigger)
 @CommonSkill({ name: 'sidi', description: 'sidi_description' })
 export class SiDi extends TriggerSkill {
   public static readonly SiDiTarget = 'sidi_target';

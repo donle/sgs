@@ -1,3 +1,4 @@
+import { LongYinSkillTrigger } from 'core/ai/skills/characters/yijiang2013/longyin';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -6,10 +7,11 @@ import { AllStage, CardUseStage, PhaseStageChangeStage, PlayerPhaseStages } from
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, PersistentSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { JieZhong } from './jiezhong';
 
+@AI(LongYinSkillTrigger)
 @CommonSkill({ name: 'longyin', description: 'longyin_description' })
 export class LongYin extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.CardUseEvent>, stage?: AllStage) {

@@ -1,3 +1,4 @@
+import { KuangGuSkillTrigger } from 'core/ai/skills/characters/wind/kuanggu';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, DamageEffectStage, HpChangeStage } from 'core/game/stage_processor';
@@ -5,8 +6,9 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(KuangGuSkillTrigger)
 @CommonSkill({ name: 'kuanggu', description: 'kuanggu_description' })
 export class KuangGu extends TriggerSkill {
   public static readonly KuangGuTag = 'kuangGuTag';

@@ -1,3 +1,4 @@
+import { GodHuiShiSecSkillTrigger } from 'core/ai/skills/characters/god/god_huishi_sec';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, SkillUseStage } from 'core/game/stage_processor';
@@ -5,9 +6,10 @@ import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { FlagEnum } from 'core/shares/types/flag_list';
 import { ActiveSkill, Skill, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, LimitSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, LimitSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(GodHuiShiSecSkillTrigger)
 @LimitSkill({ name: 'god_huishi_sec', description: 'god_huishi_sec_description' })
 export class GodHuiShiSec extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

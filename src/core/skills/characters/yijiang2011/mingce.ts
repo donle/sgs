@@ -1,3 +1,4 @@
+import { MingCeSkillTrigger } from 'core/ai/skills/characters/yijiang2011/mingce';
 import { CardType, VirtualCard } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { Slash } from 'core/cards/standard/slash';
@@ -7,9 +8,10 @@ import { Sanguosha } from 'core/game/engine';
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(MingCeSkillTrigger)
 @CommonSkill({ name: 'mingce', description: 'mingce_description' })
 export class MingCe extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

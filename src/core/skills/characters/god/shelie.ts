@@ -1,3 +1,4 @@
+import { SheLieSkillTrigger } from 'core/ai/skills/characters/god/shelie';
 import { CardId } from 'core/cards/libs/card_props';
 import {
   CardDrawReason,
@@ -12,9 +13,10 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(SheLieSkillTrigger)
 @CommonSkill({ name: 'shelie', description: 'shelie_description' })
 export class SheLie extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.DrawCardEvent>, stage?: AllStage): boolean {

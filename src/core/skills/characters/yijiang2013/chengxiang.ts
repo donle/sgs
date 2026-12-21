@@ -1,12 +1,14 @@
+import { ChengXiangSkillTrigger } from 'core/ai/skills/characters/yijiang2013/chengxiang';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, DamageEffectStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { System } from 'core/shares/libs/system';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ChengXiangSkillTrigger)
 @CommonSkill({ name: 'chengxiang', description: 'chengxiang_description' })
 export class ChengXiang extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.DamageEvent>, stage?: AllStage) {

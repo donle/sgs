@@ -1,3 +1,4 @@
+import { GongQiSkillTrigger } from 'core/ai/skills/characters/yijiang2012/gongqi';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardChoosingOptions, CardId, CardSuit } from 'core/cards/libs/card_props';
@@ -10,10 +11,18 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Functional } from 'core/shares/libs/functional';
-import { ActiveSkill, CommonSkill, OnDefineReleaseTiming, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
+import {
+  AI,
+  ActiveSkill,
+  CommonSkill,
+  OnDefineReleaseTiming,
+  RulesBreakerSkill,
+  TriggerSkill,
+} from 'core/skills/skill';
 import { PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(GongQiSkillTrigger)
 @CommonSkill({ name: 'gongqi', description: 'gongqi_description' })
 export class GongQi extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

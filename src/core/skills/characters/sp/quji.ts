@@ -1,3 +1,4 @@
+import { QuJiSkillTrigger } from 'core/ai/skills/characters/sp/quji';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -5,8 +6,9 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(QuJiSkillTrigger)
 @CommonSkill({ name: 'quji', description: 'quji_description' })
 export class QuJi extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

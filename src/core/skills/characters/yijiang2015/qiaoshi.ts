@@ -1,3 +1,4 @@
+import { QiaoShiSkillTrigger } from 'core/ai/skills/characters/yijiang2015/qiaoshi';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
@@ -5,9 +6,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QiaoShiSkillTrigger)
 @CommonSkill({ name: 'qiaoshi', description: 'qiaoshi_description' })
 export class QiaoShi extends TriggerSkill {
   public isTriggerable(

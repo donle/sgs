@@ -1,3 +1,4 @@
+import { MinSiSkillTrigger } from 'core/ai/skills/characters/biographies/minsi';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardColor, CardId } from 'core/cards/libs/card_props';
@@ -11,6 +12,7 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Precondition } from 'core/shares/libs/precondition/precondition';
 import {
+  AI,
   ActiveSkill,
   CommonSkill,
   OnDefineReleaseTiming,
@@ -20,6 +22,7 @@ import {
 } from 'core/skills/skill';
 import { PersistentSkill } from 'core/skills/skill_wrappers';
 
+@AI(MinSiSkillTrigger)
 @CommonSkill({ name: 'minsi', description: 'minsi_description' })
 export class MinSi extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

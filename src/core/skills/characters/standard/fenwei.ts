@@ -1,3 +1,4 @@
+import { FenWeiSkillTrigger } from 'core/ai/skills/characters/standard/fenwei';
 import { CardType } from 'core/cards/card';
 import { CardTargetEnum } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,8 +8,9 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { AimGroupUtil } from 'core/shares/libs/utils/aim_group';
-import { LimitSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, LimitSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(FenWeiSkillTrigger)
 @LimitSkill({ name: 'fenwei', description: 'fenwei_description' })
 export class FenWei extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.AimEvent>, stage?: AllStage) {
