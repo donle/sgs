@@ -14,8 +14,69 @@ describe('Room UI Logic Decoupling & AnimationPosition', () => {
 
     pos.unregisterPosition('p1');
     const fallback = pos.getPosition('p1');
+    expect(fallback).not.toEqual({ x: 320, y: 240 });
     expect(typeof fallback.x).toBe('number');
     expect(typeof fallback.y).toBe('number');
+  });
+
+  test('AnimationPosition invalidates DOM coordinate cache on resize, invalidation and unregister', () => {
+    const pos = new AnimationPosition();
+    const element = {
+      clientWidth: 100,
+      clientHeight: 80,
+      getBoundingClientRect: jest.fn(() => ({ left: 10, top: 20, width: 100, height: 80 } as DOMRect)),
+    };
+    const getElementById = jest.spyOn(document, 'getElementById').mockReturnValue(element as any);
+
+    expect(pos.getPosition('p1')).toEqual({ x: 60, y: 60 });
+
+    element.getBoundingClientRect.mockReturnValue({ left: 110, top: 220, width: 100, height: 80 } as DOMRect);
+    expect(pos.getPosition('p1')).toEqual({ x: 60, y: 60 });
+
+    window.dispatchEvent(new Event('resize'));
+    expect(pos.getPosition('p1')).toEqual({ x: 160, y: 260 });
+
+    element.getBoundingClientRect.mockReturnValue({ left: 210, top: 320, width: 100, height: 80 } as DOMRect);
+    expect(pos.getPosition('p1')).toEqual({ x: 160, y: 260 });
+
+    pos.invalidateCache();
+    expect(pos.getPosition('p1')).toEqual({ x: 260, y: 360 });
+
+    element.getBoundingClientRect.mockReturnValue({ left: 310, top: 420, width: 100, height: 80 } as DOMRect);
+    expect(pos.getPosition('p1')).toEqual({ x: 260, y: 360 });
+
+    pos.unregisterPosition('p1');
+    expect(pos.getPosition('p1')).toEqual({ x: 360, y: 460 });
+
+    getElementById.mockRestore();
+  });
+
+  test('AnimationPosition expires DOM coordinate cache after an animation frame', () => {
+    let frameCallback: FrameRequestCallback | undefined;
+    const originalRequestAnimationFrame = window.requestAnimationFrame;
+    window.requestAnimationFrame = jest.fn(callback => {
+      frameCallback = callback;
+      return 1;
+    });
+
+    const pos = new AnimationPosition();
+    const element = {
+      clientWidth: 100,
+      clientHeight: 80,
+      getBoundingClientRect: jest.fn(() => ({ left: 10, top: 20, width: 100, height: 80 } as DOMRect)),
+    };
+    const getElementById = jest.spyOn(document, 'getElementById').mockReturnValue(element as any);
+
+    expect(pos.getPosition('p1')).toEqual({ x: 60, y: 60 });
+    element.getBoundingClientRect.mockReturnValue({ left: 110, top: 220, width: 100, height: 80 } as DOMRect);
+    expect(pos.getPosition('p1')).toEqual({ x: 60, y: 60 });
+
+    expect(frameCallback).toBeDefined();
+    frameCallback?.(0);
+    expect(pos.getPosition('p1')).toEqual({ x: 160, y: 260 });
+
+    getElementById.mockRestore();
+    window.requestAnimationFrame = originalRequestAnimationFrame;
   });
 
   test('ClientTranslationModule emits structured tokens and plain text without JSX dependency', () => {

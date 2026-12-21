@@ -30,3 +30,8 @@ jobs:
       - run: yarn transpile:client
         env:
           CI: true
+      - name: Run room UI unit tests
+        run: yarn test --watchAll=false --runTestsByPath src/pages/room/room_decoupling.test.ts
+        working-directory: src/ui/platforms/desktop
+        env:
+          CI: true

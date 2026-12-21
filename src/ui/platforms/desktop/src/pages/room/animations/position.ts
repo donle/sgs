@@ -15,6 +15,7 @@ export class AnimationPosition {
 
   private registeredPositions = new Map<PlayerId, Point>();
   private domCachedPositions = new Map<PlayerId, Point>();
+  private cacheInvalidationFrame: number | undefined;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -35,6 +36,24 @@ export class AnimationPosition {
     }
   }
 
+  /**
+   * DOM coordinates are only cached for the current animation frame so that
+   * layout changes other than window resize cannot leave stale coordinates.
+   */
+  private scheduleInvalidateCache() {
+    if (this.cacheInvalidationFrame !== undefined) {
+      return;
+    }
+    if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+      return;
+    }
+
+    this.cacheInvalidationFrame = window.requestAnimationFrame(() => {
+      this.cacheInvalidationFrame = undefined;
+      this.invalidateCache();
+    });
+  }
+
   public registerPosition(playerId: PlayerId, position: Point) {
     this.registeredPositions.set(playerId, { x: position.x, y: position.y });
     this.positions = this.positions || [];
@@ -48,6 +67,11 @@ export class AnimationPosition {
 
   public unregisterPosition(playerId: PlayerId) {
     this.registeredPositions.delete(playerId);
+    this.domCachedPositions.delete(playerId);
+    const existingPosition = this.positions?.find(pos => pos.playerId === playerId);
+    if (existingPosition) {
+      existingPosition.position = undefined;
+    }
   }
 
   public clearRegisteredPositions() {
@@ -101,6 +125,7 @@ export class AnimationPosition {
         };
 
     this.domCachedPositions.set(playerId, position);
+    this.scheduleInvalidateCache();
     this.positions = this.positions || [];
     const existingPosition = this.positions.find(pos => pos.playerId === playerId);
     if (existingPosition) {

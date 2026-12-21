@@ -150,7 +150,6 @@ export class RoomPresenter {
       const deletedCards: DisplayCardProp[] = [];
       for (let i = 0; i < 7; i++) {
         const cardInfo = this.store.displayedCards[i];
-        cardInfo.removing = true;
         this.store.displayedCardsAnimationStyles[cardInfo.card.Id] =
           this.store.displayedCardsAnimationStyles[cardInfo.card.Id] || {};
         this.store.displayedCardsAnimationStyles[cardInfo.card.Id].opacity = 0;
@@ -197,9 +196,6 @@ export class RoomPresenter {
 
   @mobx.action
   playCardAnimation(cardInfo: DisplayCardProp, from?: Point) {
-    if (from) {
-      cardInfo.fromPosition = { x: from.x, y: from.y };
-    }
     if (cardInfo.animationPlayed || !document.getElementById(cardInfo.card.Id.toString())) {
       return;
     }

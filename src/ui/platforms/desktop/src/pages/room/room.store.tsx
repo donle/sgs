@@ -10,7 +10,7 @@ import { ClientRoom } from 'core/room/room.client';
 import { Skill } from 'core/skills/skill';
 import * as mobx from 'mobx';
 import * as React from 'react';
-import { AnimationPosition, Point } from './animations/position';
+import { AnimationPosition } from './animations/position';
 import { RoomConversationDescriptor, RoomDialogDescriptor } from './room_dialog_descriptor';
 
 export type ClientRoomInfo = {
@@ -29,8 +29,6 @@ export type DisplayCardProp = {
   to: Player | undefined;
   hiddenMove?: boolean;
   animationPlayed?: boolean;
-  fromPosition?: Point;
-  removing?: boolean;
 };
 
 export class RoomStore {
