@@ -1,10 +1,12 @@
+import { ShenXingSkillTrigger } from 'core/ai/skills/characters/yijiang2014/shenxing';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(ShenXingSkillTrigger)
 @CommonSkill({ name: 'shenxing', description: 'shenxing_description' })
 export class ShenXing extends ActiveSkill {
   canUse() {

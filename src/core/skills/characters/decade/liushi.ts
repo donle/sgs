@@ -1,3 +1,4 @@
+import { LiuShiSkillTrigger } from 'core/ai/skills/characters/decade/liushi';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
@@ -8,9 +9,10 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill, OnDefineReleaseTiming, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(LiuShiSkillTrigger)
 @CommonSkill({ name: 'liushi', description: 'liushi_description' })
 export class LiuShi extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

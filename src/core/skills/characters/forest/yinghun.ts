@@ -1,3 +1,4 @@
+import { YingHunSkillTrigger } from 'core/ai/skills/characters/forest/yinghun';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
@@ -5,9 +6,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(YingHunSkillTrigger)
 @CommonSkill({ name: 'yinghun', description: 'yinghun_description' })
 export class YingHun extends TriggerSkill {
   public get RelatedCharacters(): string[] {

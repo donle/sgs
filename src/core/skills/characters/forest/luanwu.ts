@@ -1,3 +1,4 @@
+import { LuanWuSkillTrigger } from 'core/ai/skills/characters/forest/luanwu';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -6,9 +7,10 @@ import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { LimitSkill } from 'core/skills/skill_wrappers';
+import { AI, LimitSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(LuanWuSkillTrigger)
 @LimitSkill({ name: 'luanwu', description: 'luanwu_description' })
 export class LuanWu extends ActiveSkill {
   public canUse() {

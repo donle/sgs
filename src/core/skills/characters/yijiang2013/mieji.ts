@@ -1,3 +1,4 @@
+import { MieJiSkillTrigger } from 'core/ai/skills/characters/yijiang2013/mieji';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -13,9 +14,10 @@ import { Sanguosha } from 'core/game/engine';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(MieJiSkillTrigger)
 @CommonSkill({ name: 'mieji', description: 'mieji_description' })
 export class MieJi extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

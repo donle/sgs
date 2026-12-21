@@ -1,3 +1,4 @@
+import { SheBianSkillTrigger } from 'core/ai/skills/characters/wind/shebian';
 import { CardChoosingOptions, CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -5,8 +6,9 @@ import { AllStage, TurnOverStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(SheBianSkillTrigger)
 @CommonSkill({ name: 'shebian', description: 'shebian_description' })
 export class SheBian extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PlayerTurnOverEvent>, stage: AllStage): boolean {

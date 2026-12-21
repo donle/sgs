@@ -8,11 +8,16 @@ import { Sanguosha } from 'core/game/engine';
 import { PlayerCardsArea } from 'core/player/player_props';
 import type { Room } from 'core/room/room';
 import { System } from 'core/shares/libs/system';
-import { ActiveSkill, FilterSkill, TriggerSkill } from 'core/skills/skill';
+import { ActiveSkill, FilterSkill, TriggerSkill, ViewAsSkill } from 'core/skills/skill';
 import { PlayerAI } from './ai';
 import { AiLibrary } from './ai_lib';
 import { ActiveSkillTriggerClass } from './skills/base/active_skill_trigger';
 import { TriggerSkillTriggerClass } from './skills/base/trigger_skill_trigger';
+import { ViewAsSkillTriggerClass } from './skills/base/view_as_skill_trigger';
+import {
+  handleAskForChoosingCardFallback,
+  handleAskForChoosingOptionsFallback,
+} from './skills/generic/choice_handlers';
 
 export class SmartAI extends PlayerAI {
   public static get Instance() {
@@ -338,16 +343,74 @@ export class SmartAI extends PlayerAI {
       };
     }
 
-    const rescueCards = AiLibrary.findCardsByMatcher(
-      room,
-      from,
-      new CardMatcher({ generalName: selfRescue ? ['alcohol', 'peach'] : ['peach'] }),
-    );
+    const peachMatcher = new CardMatcher({ generalName: selfRescue ? ['alcohol', 'peach'] : ['peach'] });
+    const rescueCards = AiLibrary.findCardsByMatcher(room, from, peachMatcher);
     const alcoholCard = rescueCards.find(cardId => Sanguosha.getCardById(cardId).GeneralName === 'alcohol');
+
+    if (rescueCards.length > 0) {
+      const usePeach: ClientEventFinder<T> = {
+        fromId: content.fromId,
+        cardId: alcoholCard || rescueCards[0],
+      };
+      return usePeach;
+    }
+
+    // ViewAsSkill fallback (e.g. JiJiu / LongDan / HuoMo): convert a card into Peach/Alcohol
+    for (const viewAsSkill of from.getSkills<ViewAsSkill>('viewAs')) {
+      try {
+        if (!viewAsSkill.canUse(room, from)) {
+          continue;
+        }
+      } catch {
+        continue;
+      }
+
+      const availableCards: CardId[] = [];
+      for (const area of viewAsSkill.availableCardAreas()) {
+        if (area === PlayerCardsArea.OutsideArea) {
+          for (const cards of Object.values(from.getOutsideAreaCards())) {
+            availableCards.push(...(cards as CardId[]));
+          }
+        } else {
+          availableCards.push(...from.getCardIds(area));
+        }
+      }
+
+      const possibilities = ViewAsSkillTriggerClass.createViewAsPossibilities(
+        room,
+        from,
+        availableCards,
+        viewAsSkill,
+        peachMatcher,
+        [toId],
+      );
+      for (const possibility of possibilities) {
+        let viewAsNames: string[] = [];
+        try {
+          viewAsNames = viewAsSkill.canViewAs(room, from, possibility, peachMatcher);
+        } catch {
+          viewAsNames = [];
+        }
+        for (const viewAsName of viewAsNames) {
+          try {
+            const virtualCard = viewAsSkill.viewAs(possibility, from, viewAsName);
+            if (peachMatcher.match(Sanguosha.getCardById(virtualCard.Id))) {
+              const usePeach: ClientEventFinder<T> = {
+                fromId: content.fromId,
+                cardId: virtualCard.Id,
+              };
+              return usePeach;
+            }
+          } catch {
+            // try next conversion
+          }
+        }
+      }
+    }
 
     const usePeach: ClientEventFinder<T> = {
       fromId: content.fromId,
-      cardId: alcoholCard || rescueCards[0],
+      cardId: undefined,
     };
     return usePeach;
   }
@@ -434,9 +497,13 @@ export class SmartAI extends PlayerAI {
       }
     }
 
+    const handCards = room.getPlayerById(content.toId).getCardIds(PlayerCardsArea.HandArea);
+    const sortedCards = [...handCards].sort(
+      (a, b) => Sanguosha.getCardById(b).CardNumber - Sanguosha.getCardById(a).CardNumber,
+    );
     const pindianEvent: ClientEventFinder<T> = {
       fromId: content.toId,
-      pindianCard: room.getPlayerById(content.toId).getCardIds(PlayerCardsArea.HandArea)[0],
+      pindianCard: sortedCards[0] || handCards[0],
     };
 
     return pindianEvent;
@@ -457,6 +524,10 @@ export class SmartAI extends PlayerAI {
     }
 
     const { cardIds, cardMatcher, toId, amount, customCardFields } = content;
+    const genericFallback = handleAskForChoosingCardFallback(content as any, room);
+    if (genericFallback) {
+      return genericFallback as any;
+    }
 
     let selectedCardIndex: number[] | undefined;
     let selectedCards: CardId[] | undefined;
@@ -528,6 +599,10 @@ export class SmartAI extends PlayerAI {
     }
 
     const { toId, options } = content;
+    const genericResponse = handleAskForChoosingOptionsFallback(content as any, room);
+    if (genericResponse) {
+      return genericResponse as any;
+    }
     const chooseOptions: ClientEventFinder<T> = {
       selectedOption: options[0],
       fromId: toId,

@@ -1,3 +1,4 @@
+import { LuoYingSkillTrigger } from 'core/ai/skills/characters/yijiang2011/luoying';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
 import {
   CardMoveArea,
@@ -13,8 +14,9 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(LuoYingSkillTrigger)
 @CommonSkill({ name: 'luoying', description: 'luoying_description' })
 export class LuoYing extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers>, stage?: AllStage): boolean {

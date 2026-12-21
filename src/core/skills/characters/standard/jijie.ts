@@ -1,9 +1,11 @@
+import { JiJieSkillTrigger } from 'core/ai/skills/characters/standard/jijie';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { PlayerPhase } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(JiJieSkillTrigger)
 @CommonSkill({ name: 'jijie', description: 'jijie_description' })
 export class JiJie extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

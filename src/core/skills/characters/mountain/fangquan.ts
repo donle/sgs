@@ -1,3 +1,4 @@
+import { FangQuanSkillTrigger } from 'core/ai/skills/characters/mountain/fangquan';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import {
@@ -11,8 +12,9 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(FangQuanSkillTrigger)
 @CommonSkill({ name: 'fangquan', description: 'fangquan_description' })
 export class FangQuan extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PhaseChangeEvent>, stage?: AllStage) {

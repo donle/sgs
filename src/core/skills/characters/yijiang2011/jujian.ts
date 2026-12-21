@@ -1,3 +1,4 @@
+import { JuJianSkillTrigger } from 'core/ai/skills/characters/yijiang2011/jujian';
 import { CardType } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,9 +8,10 @@ import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/st
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(JuJianSkillTrigger)
 @CommonSkill({ name: 'jujian', description: 'jujian_description' })
 export class JuJian extends TriggerSkill {
   public isTriggerable(

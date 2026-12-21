@@ -1,3 +1,4 @@
+import { AnGuoSkillTrigger } from 'core/ai/skills/characters/yijiang2015/anguo';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -6,8 +7,9 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(AnGuoSkillTrigger)
 @CommonSkill({ name: 'anguo', description: 'anguo_description' })
 export class AnGuo extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

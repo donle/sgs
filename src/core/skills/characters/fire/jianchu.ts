@@ -1,3 +1,4 @@
+import { JianchuSkillTrigger } from 'core/ai/skills/characters/fire/jianchu';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardChoosingOptions, CardId } from 'core/cards/libs/card_props';
@@ -8,9 +9,10 @@ import { AimStage, AllStage, PhaseChangeStage, PlayerPhase } from 'core/game/sta
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, OnDefineReleaseTiming, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, OnDefineReleaseTiming, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
 import { ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(JianchuSkillTrigger)
 @CommonSkill({ name: 'jianchu', description: 'jianchu_description' })
 export class Jianchu extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.AimEvent>, stage?: AllStage) {

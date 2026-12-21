@@ -1,3 +1,4 @@
+import { LuoShenSkillTrigger } from 'core/ai/skills/characters/standard/luoshen';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -13,8 +14,9 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { JudgeMatcher, JudgeMatcherEnum } from 'core/shares/libs/judge_matchers';
-import { CommonSkill, CompulsorySkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, CompulsorySkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(LuoShenSkillTrigger)
 @CommonSkill({ name: 'luoshen', description: 'luoshen_description' })
 export class LuoShen extends TriggerSkill {
   isAutoTrigger(

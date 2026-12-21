@@ -1,3 +1,4 @@
+import { QiuYuanSkillTrigger } from 'core/ai/skills/characters/yijiang2013/qiuyuan';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -7,9 +8,10 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { AimGroupUtil } from 'core/shares/libs/utils/aim_group';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QiuYuanSkillTrigger)
 @CommonSkill({ name: 'qiuyuan', description: 'qiuyuan_description' })
 export class QiuYuan extends TriggerSkill {
   public isTriggerable(_: ServerEventFinder<GameEventIdentifiers>, stage?: AllStage): boolean {

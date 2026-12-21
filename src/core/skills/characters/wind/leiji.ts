@@ -1,3 +1,4 @@
+import { LeiJiSkillTrigger } from 'core/ai/skills/characters/wind/leiji';
 import { CardSuit } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -6,11 +7,12 @@ import { AllStage, CardResponseStage, CardUseStage, JudgeEffectStage } from 'cor
 import { Player } from 'core/player/player';
 // import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 // import { Precondition } from 'core/shares/libs/precondition/precondition';
 
+@AI(LeiJiSkillTrigger)
 @CommonSkill({ name: 'leiji', description: 'leiji_description' })
 export class LeiJi extends TriggerSkill {
   isTriggerable(

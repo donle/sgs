@@ -1,3 +1,4 @@
+import { DiMengSkillTrigger } from 'core/ai/skills/characters/forest/dimeng';
 import { CardId } from 'core/cards/libs/card_props';
 import {
   CardMoveArea,
@@ -9,8 +10,9 @@ import {
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(DiMengSkillTrigger)
 @CommonSkill({ name: 'dimeng', description: 'dimeng_description' })
 export class DiMeng extends ActiveSkill {
   public canUse(room: Room, owner: Player) {
