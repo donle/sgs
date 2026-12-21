@@ -1,3 +1,4 @@
+import { TuXiSkillTrigger } from 'core/ai/skills/characters/standard/tuxi';
 import {
   CardDrawReason,
   CardMoveArea,
@@ -10,8 +11,9 @@ import { AllStage, DrawCardStage, PlayerPhase } from 'core/game/stage_processor'
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(TuXiSkillTrigger)
 @CommonSkill({ name: 'tuxi', description: 'tuxi_description' })
 export class TuXi extends TriggerSkill {
   isTriggerable(event: ServerEventFinder<GameEventIdentifiers.DrawCardEvent>, stage?: AllStage) {

@@ -1,3 +1,4 @@
+import { JianYanSkillTrigger } from 'core/ai/skills/characters/standard/jianyan';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
@@ -7,9 +8,10 @@ import { EventPacker } from 'core/event/event_packer';
 import { PlayerPhase } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(JianYanSkillTrigger)
 @CommonSkill({ name: 'jianyan', description: 'jianyan_description' })
 export class JianYan extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

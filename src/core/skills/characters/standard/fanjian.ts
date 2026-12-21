@@ -1,3 +1,4 @@
+import { FanJianSkillTrigger } from 'core/ai/skills/characters/standard/fanjian';
 import { CardId } from 'core/cards/libs/card_props';
 import {
   CardMoveArea,
@@ -13,9 +14,10 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Functional } from 'core/shares/libs/functional';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { ActiveSkill, AI, CommonSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(FanJianSkillTrigger)
 @CommonSkill({ name: 'fanjian', description: 'fanjian_description' })
 export class FanJian extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

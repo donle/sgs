@@ -1,3 +1,4 @@
+import { YiJueSkillTrigger } from 'core/ai/skills/characters/standard/yijue';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
 import {
@@ -14,6 +15,7 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import {
+  AI,
   ActiveSkill,
   CommonSkill,
   CompulsorySkill,
@@ -26,6 +28,7 @@ import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 import { UncompulsoryBlocker } from './uncompulsory_blocker';
 
+@AI(YiJueSkillTrigger)
 @CommonSkill({ name: 'yijue', description: 'yijue_description' })
 export class YiJue extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

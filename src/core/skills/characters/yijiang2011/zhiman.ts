@@ -1,12 +1,14 @@
+import { ZhiManSkillTrigger } from 'core/ai/skills/characters/yijiang2011/zhiman';
 import { CardMoveArea, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
 import { AllStage, DamageEffectStage } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ZhiManSkillTrigger)
 @CommonSkill({ name: 'zhiman', description: 'zhiman_description' })
 export class ZhiMan extends TriggerSkill {
   public get RelatedCharacters() {

@@ -1,3 +1,4 @@
+import { TianYiSkillTrigger } from 'core/ai/skills/characters/fire/tianyi';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -8,6 +9,7 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import {
+  AI,
   ActiveSkill,
   CommonSkill,
   FilterSkill,
@@ -17,6 +19,7 @@ import {
   TriggerSkill,
 } from 'core/skills/skill';
 
+@AI(TianYiSkillTrigger)
 @CommonSkill({ name: 'tianyi', description: 'tianyi_description' })
 export class TianYi extends ActiveSkill {
   public static readonly Win = 'tianyi_win';

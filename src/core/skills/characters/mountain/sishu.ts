@@ -1,3 +1,4 @@
+import { SiShuSkillTrigger } from 'core/ai/skills/characters/mountain/sishu';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
 import { AllStage, JudgeEffectStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/stage_processor';
@@ -5,9 +6,10 @@ import { Player } from 'core/player/player';
 import { Room } from 'core/room/room';
 import { JudgeMatcherEnum } from 'core/shares/libs/judge_matchers';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(SiShuSkillTrigger)
 @CommonSkill({ name: 'sishu', description: 'sishu_description' })
 export class SiShu extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.PhaseStageChangeEvent>, stage?: AllStage) {

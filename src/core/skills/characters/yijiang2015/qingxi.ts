@@ -1,3 +1,4 @@
+import { QingXiSkillTrigger } from 'core/ai/skills/characters/yijiang2015/qingxi';
 import { CardType } from 'core/cards/card';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -8,9 +9,10 @@ import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { JudgeMatcher, JudgeMatcherEnum } from 'core/shares/libs/judge_matchers';
 import { TriggerSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QingXiSkillTrigger)
 @CommonSkill({ name: 'qingxi', description: 'qingxi_description' })
 export class QingXi extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.AimEvent>, stage?: AllStage): boolean {

@@ -1,3 +1,4 @@
+import { QingNangSkillTrigger } from 'core/ai/skills/characters/standard/qingnang';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { Sanguosha } from 'core/game/engine';
@@ -5,9 +6,10 @@ import { AllStage, PhaseChangeStage, PlayerPhase } from 'core/game/stage_process
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill, CompulsorySkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill, CompulsorySkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 
+@AI(QingNangSkillTrigger)
 @CommonSkill({ name: 'qingnang', description: 'qingnang_description' })
 export class QingNang extends ActiveSkill {
   public static readonly exUse = 'QingNang_ExUse';

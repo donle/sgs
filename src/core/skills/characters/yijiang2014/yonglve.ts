@@ -1,3 +1,4 @@
+import { YongLveSkillTrigger } from 'core/ai/skills/characters/yijiang2014/yonglve';
 import { VirtualCard } from 'core/cards/card';
 import { Slash } from 'core/cards/standard/slash';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -6,9 +7,10 @@ import { AllStage, PhaseStageChangeStage, PlayerPhaseStages } from 'core/game/st
 import { Player } from 'core/player/player';
 import { PlayerCardsArea } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { CommonSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, TriggerSkill } from 'core/skills/skill';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(YongLveSkillTrigger)
 @CommonSkill({ name: 'yonglve', description: 'yonglve_description' })
 export class YongLve extends TriggerSkill {
   public isTriggerable(

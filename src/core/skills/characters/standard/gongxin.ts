@@ -1,3 +1,4 @@
+import { GongXinSkillTrigger } from 'core/ai/skills/characters/standard/gongxin';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
 import {
@@ -12,9 +13,10 @@ import { PlayerPhase } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(GongXinSkillTrigger)
 @CommonSkill({ name: 'gongxin', description: 'gongxin_description' })
 export class GongXin extends ActiveSkill {
   public get RelatedCharacters(): string[] {

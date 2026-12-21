@@ -1,3 +1,4 @@
+import { FenChengSkillTrigger } from 'core/ai/skills/characters/yijiang2013/fencheng';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, ClientEventFinder, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -6,8 +7,9 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { LimitSkill } from 'core/skills/skill_wrappers';
+import { AI, LimitSkill } from 'core/skills/skill_wrappers';
 
+@AI(FenChengSkillTrigger)
 @LimitSkill({ name: 'fencheng', description: 'fencheng_description' })
 export class FenCheng extends ActiveSkill {
   public canUse() {

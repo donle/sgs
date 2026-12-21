@@ -1,3 +1,4 @@
+import { ZiShouSkillTrigger } from 'core/ai/skills/characters/yijiang2012/zishou';
 import { CardId } from 'core/cards/libs/card_props';
 import { CharacterNationality } from 'core/characters/character';
 import { CardDrawReason, CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -17,10 +18,11 @@ import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Precondition } from 'core/shares/libs/precondition/precondition';
 import { TargetGroupUtil } from 'core/shares/libs/utils/target_group';
-import { CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
 import { PatchedTranslationObject, TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(ZiShouSkillTrigger)
 @CommonSkill({ name: 'zishou', description: 'zishou_description' })
 export class ZiShou extends TriggerSkill {
   public isTriggerable(event: ServerEventFinder<GameEventIdentifiers.DrawCardEvent>, stage?: AllStage): boolean {

@@ -1,3 +1,4 @@
+import { YaoMingSkillTrigger } from 'core/ai/skills/characters/yijiang2015/yaoming';
 import { CardChoosingOptions } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { AllStage, DamageEffectStage, PhaseChangeStage, PlayerPhase } from 'core/game/stage_processor';
@@ -5,7 +6,7 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { OnDefineReleaseTiming, TriggerSkill } from 'core/skills/skill';
-import { CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
 const enum YaoMingEffect {
@@ -14,6 +15,7 @@ const enum YaoMingEffect {
   ZhiHeng,
 }
 
+@AI(YaoMingSkillTrigger)
 @CommonSkill({ name: 'yaoming', description: 'yaoming_description' })
 export class YaoMing extends TriggerSkill {
   public isAutoTrigger(): boolean {

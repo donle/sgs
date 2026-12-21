@@ -1,3 +1,4 @@
+import { GuoSeSkillTrigger } from 'core/ai/skills/characters/standard/guose';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher, CardMatcherProps } from 'core/cards/libs/card_matcher';
 import { CardId, CardSuit } from 'core/cards/libs/card_props';
@@ -7,8 +8,9 @@ import { PlayerPhase } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(GuoSeSkillTrigger)
 @CommonSkill({ name: 'guose', description: 'guose_description' })
 export class GuoSe extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

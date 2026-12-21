@@ -1,3 +1,4 @@
+import { XianZhenSkillTrigger } from 'core/ai/skills/characters/yijiang2011/xianzhen';
 import { CardType } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -13,9 +14,10 @@ import { AimGroupUtil } from 'core/shares/libs/utils/aim_group';
 import { QingGangSkill } from 'core/skills/cards/standard/qinggang';
 import { ActiveSkill, FilterSkill, RulesBreakerSkill, TriggerSkill } from 'core/skills/skill';
 import { OnDefineReleaseTiming } from 'core/skills/skill_hooks';
-import { CommonSkill, PersistentSkill, ShadowSkill, UniqueSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, PersistentSkill, ShadowSkill, UniqueSkill } from 'core/skills/skill_wrappers';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(XianZhenSkillTrigger)
 @CommonSkill({ name: 'xianzhen', description: 'xianzhen_description' })
 export class XianZhen extends ActiveSkill {
   public static readonly Win = 'xianzhen_win';

@@ -1,3 +1,4 @@
+import { RendeSkillTrigger } from 'core/ai/skills/characters/standard/rende';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -8,8 +9,9 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { Precondition } from 'core/shares/libs/precondition/precondition';
-import { ActiveSkill, CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill, ShadowSkill, TriggerSkill } from 'core/skills/skill';
 
+@AI(RendeSkillTrigger)
 @CommonSkill({ name: 'rende', description: 'rende_description' })
 export class Rende extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

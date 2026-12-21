@@ -1,3 +1,4 @@
+import { JieYinSkillTrigger } from 'core/ai/skills/characters/standard/jieyin';
 import { CardType } from 'core/cards/card';
 import { EquipCard } from 'core/cards/equip_card';
 import { CardId } from 'core/cards/libs/card_props';
@@ -15,8 +16,9 @@ import { PlayerPhase } from 'core/game/stage_processor';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(JieYinSkillTrigger)
 @CommonSkill({ name: 'jieyin', description: 'jieyin_description' })
 export class JieYin extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

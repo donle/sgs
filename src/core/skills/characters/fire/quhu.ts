@@ -1,3 +1,4 @@
+import { QuHuSkillTrigger } from 'core/ai/skills/characters/fire/quhu';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { EventPacker } from 'core/event/event_packer';
@@ -5,9 +6,10 @@ import { DamageType } from 'core/game/game_props';
 import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 import { TranslationPack } from 'core/translations/translation_json_tool';
 
+@AI(QuHuSkillTrigger)
 @CommonSkill({ name: 'quhu', description: 'quhu_description' })
 export class QuHu extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

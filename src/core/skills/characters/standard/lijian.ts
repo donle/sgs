@@ -1,3 +1,4 @@
+import { LiJianSkillTrigger } from 'core/ai/skills/characters/standard/lijian';
 import { VirtualCard } from 'core/cards/card';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
@@ -6,8 +7,9 @@ import { CardMoveReason, ClientEventFinder, GameEventIdentifiers, ServerEventFin
 import { Player } from 'core/player/player';
 import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
-import { ActiveSkill, CommonSkill } from 'core/skills/skill';
+import { AI, ActiveSkill, CommonSkill } from 'core/skills/skill';
 
+@AI(LiJianSkillTrigger)
 @CommonSkill({ name: 'lijian', description: 'lijian_description' })
 export class LiJian extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

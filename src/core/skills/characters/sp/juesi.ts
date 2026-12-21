@@ -1,3 +1,4 @@
+import { JueSiSkillTrigger } from 'core/ai/skills/characters/sp/juesi';
 import { VirtualCard } from 'core/cards/card';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -6,8 +7,9 @@ import { Player } from 'core/player/player';
 import { PlayerCardsArea, PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(JueSiSkillTrigger)
 @CommonSkill({ name: 'juesi', description: 'juesi_description' })
 export class JueSi extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {

@@ -1,3 +1,4 @@
+import { YingBaSkillTrigger } from 'core/ai/skills/characters/god/yingba';
 import { CardMatcher } from 'core/cards/libs/card_matcher';
 import { CardId } from 'core/cards/libs/card_props';
 import { GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
@@ -7,8 +8,9 @@ import { PlayerId } from 'core/player/player_props';
 import { Room } from 'core/room/room';
 import { MarkEnum } from 'core/shares/types/mark_list';
 import { ActiveSkill, RulesBreakerSkill } from 'core/skills/skill';
-import { CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill, ShadowSkill } from 'core/skills/skill_wrappers';
 
+@AI(YingBaSkillTrigger)
 @CommonSkill({ name: 'yingba', description: 'yingba_description' })
 export class YingBa extends ActiveSkill {
   public canUse(room: Room, owner: Player) {

@@ -1,3 +1,4 @@
+import { MouZhiHengSkillTrigger } from 'core/ai/skills/characters/strategem/mou_zhiheng';
 import { CardId } from 'core/cards/libs/card_props';
 import { CardMoveReason, GameEventIdentifiers, ServerEventFinder } from 'core/event/event';
 import { PlayerPhase } from 'core/game/stage_processor';
@@ -7,8 +8,9 @@ import { Room } from 'core/room/room';
 import { Precondition } from 'core/shares/libs/precondition/precondition';
 import { MarkEnum } from 'core/shares/types/mark_list';
 import { ActiveSkill } from 'core/skills/skill';
-import { CommonSkill } from 'core/skills/skill_wrappers';
+import { AI, CommonSkill } from 'core/skills/skill_wrappers';
 
+@AI(MouZhiHengSkillTrigger)
 @CommonSkill({ name: 'mou_zhiheng', description: 'mou_zhiheng_description' })
 export class MouZhiHeng extends ActiveSkill {
   public canUse(room: Room, owner: Player): boolean {
